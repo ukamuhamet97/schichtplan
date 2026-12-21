@@ -216,10 +216,25 @@
     .st-GF { background: var(--gf-bg); color: var(--gf-fg); }
 
     /* Month focus view */
+    #monthView {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
     .month-focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .focus-grid .day-cell { min-height: 64px; border-radius: 10px; }
-    .focus-grid .num { font-size: 0.78rem; }
-    .focus-grid .code { font-size: 1.05rem; }
+    .focus-grid { gap: 6px !important; }
+    .focus-grid .day-cell {
+      height: auto !important;
+      min-height: 76px !important;
+      max-height: none !important;
+      border-radius: 10px;
+      padding: 6px 4px;
+      gap: 3px;
+    }
+    .focus-grid .num { font-size: 0.82rem; }
+    .focus-grid .code { font-size: 1.15rem; }
+    .focus-grid .prev-tag { font-size: 0.7rem; }
 
     /* Sheet / Modal */
     .backdrop {
