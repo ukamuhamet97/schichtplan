@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schichtplan 2026 — Jahres- &amp; Monatsansicht</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #121620;
+      --surface-2: #181d2b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --border: #252c3d;
+      --ok: #22c55e;
+      --err: #ef4444;
+
+      --f-bg: rgba(56, 189, 248, 0.16);
+      --f-fg: #7dd3fc;
+      --s-bg: rgba(251, 146, 60, 0.18);
+      --s-fg: #fdba74;
+      --n-bg: rgba(167, 139, 250, 0.2);
+      --n-fg: #c4b5fd;
+      --ug-bg: #f472b6;
+      --ug-fg: #111827;
+      --us-bg: rgba(244, 114, 182, 0.14);
+      --us-fg: #fbcfe8;
+      --k-bg: rgba(239, 68, 68, 0.2);
+      --k-fg: #fca5a5;
+      --gf-bg: rgba(34, 197, 94, 0.18);
+      --gf-fg: #86efac;
+      --frei-bg: rgba(148, 163, 184, 0.1);
+      --frei-fg: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #171c2b 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 12px 48px;
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth */
+    .auth-box { max-width: 420px; margin: 36px auto; }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin: 0 0 14px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+    input, select, textarea, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .pw-wrap { position: relative; display: flex; align-items: center; margin-top: 6px; }
+    .pw-wrap input { margin-top: 0; padding-right: 82px; }
+    .pw-toggle {
+      position: absolute; right: 6px; width: auto; margin-top: 0;
+      padding: 6px 10px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--gold); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+
+    button.btn {
+      background: var(--gold); color: #111827; border: none; font-weight: 700; cursor: pointer;
+    }
+    button.btn:hover { filter: brightness(1.06); }
+    button.btn-ghost {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      font-weight: 600; cursor: pointer;
+    }
+    button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.84rem; }
+
+    /* Topbar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge-year {
+      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.35);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Stats */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px; margin-top: 12px;
+    }
+    .stat {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .stat .k { font-size: 0.74rem; color: var(--muted); }
+    .stat .v { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    /* Tabs & Month bar */
+    .nav-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      width: auto; margin-top: 0; padding: 8px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #111827; border-color: var(--gold); }
+
+    /* Year grid */
+    .year-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;
+    }
+    .month-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px;
+    }
+    .month-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      font-weight: 700; font-size: 0.92rem; color: var(--gold);
+    }
+    .dow-row, .days-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center;
+    }
+    .dow { font-size: 0.68rem; color: var(--muted); padding-bottom: 3px; }
+
+    .day-cell {
+      position: relative;
+      min-height: 40px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: var(--surface);
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-cell.today { outline: 1.5px solid var(--gold); }
+    .day-cell .num { font-size: 0.64rem; color: var(--muted); line-height: 1; }
+    .day-cell .code { font-size: 0.82rem; font-weight: 800; line-height: 1.15; }
+    .day-cell .prev-tag { font-size: 0.58rem; opacity: 0.72; line-height: 1; }
+    .day-cell .dot {
+      position: absolute; top: 2px; right: 3px;
+      width: 5px; height: 5px; border-radius: 50%; background: var(--gold);
+    }
+
+    /* Status colors */
+    .st-FREI { background: var(--frei-bg); color: var(--frei-fg); }
+    .st-F { background: var(--f-bg); color: var(--f-fg); }
+    .st-S { background: var(--s-bg); color: var(--s-fg); }
+    .st-N { background: var(--n-bg); color: var(--n-fg); }
+    .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: #fbcfe8; }
+    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border: 1px dashed #f472b6; }
+    .st-K { background: var(--k-bg); color: var(--k-fg); }
+    .st-GF { background: var(--gf-bg); color: var(--gf-fg); }
+
+    /* Month focus view */
+    .month-focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .focus-grid .day-cell { min-height: 64px; border-radius: 10px; }
+    .focus-grid .num { font-size: 0.78rem; }
+    .focus-grid .code { font-size: 1.05rem; }
+
+    /* Sheet / Modal */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50; padding: 10px;
+    }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .quick-btn {
+      margin-top: 0; padding: 9px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .quick-btn.active { outline: 2px solid var(--gold); }
+    .history-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .hist-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; font-size: 0.8rem;
+    }
+    .hist-meta { color: var(--muted); font-size: 0.72rem; }
+    .status { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Login -->
+    <div id="authCard" class="card auth-box">
+      <h1>Schichtplan Login</h1>
+      <p class="sub">Jahresansicht, Schichtwechsel &amp; Änderungsverlauf</p>
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" placeholder="deine@email.de" />
+      <label for="password">Passwort</label>
+      <div class="pw-wrap">
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <button id="togglePwBtn" class="pw-toggle" type="button">Anzeigen</button>
+      </div>
+      <button id="loginBtn" class="btn" type="button">Einloggen</button>
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appCard" class="hidden">
+      <div class="card">
+        <div class="topbar">
+          <div class="brand">
+            <h1 style="margin:0;">Schichtplan</h1>
+            <span id="yearBadge" class="badge-year">2026</span>
+          </div>
+          <div class="actions">
+            <select id="yearSelect" class="btn-sm" style="width:auto;">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <button id="exportBtn" class="btn-ghost btn-sm" type="button">JSON-Backup</button>
+            <button id="importBtn" class="btn-ghost btn-sm" type="button">Import</button>
+            <input id="importFile" type="file" accept="application/json" class="hidden" />
+            <button id="logoutBtn" class="btn-ghost btn-sm" type="button">Logout</button>
+          </div>
+        </div>
+
+        <div id="statsRow" class="stats"></div>
+
+        <div class="legend">
+          <span class="chip st-F">F Früh</span>
+          <span class="chip st-S">S Spät</span>
+          <span class="chip st-N">N Nacht</span>
+          <span class="chip st-U_GEN">U (gen.)</span>
+          <span class="chip st-U_SPONT">U (spontan)</span>
+          <span class="chip st-K">K Krank</span>
+          <span class="chip st-GF">G.F Feiertag</span>
+          <span class="chip" style="background:var(--surface-2);color:var(--gold);">↑Vorher Wechsel</span>
+        </div>
+        <div id="syncStatus" class="status">Bereit</div>
+      </div>
+
+      <div class="card">
+        <div class="nav-row">
+          <div class="tabs">
+            <button id="tabYear" class="tab active" type="button">Jahresansicht</button>
+            <button id="tabMonth" class="tab" type="button">Monatsfokus</button>
+          </div>
+          <div id="monthNav" class="actions hidden">
+            <button id="prevMonthBtn" class="btn-ghost btn-sm" type="button">←</button>
+            <strong id="monthLabel">Dezember 2026</strong>
+            <button id="nextMonthBtn" class="btn-ghost btn-sm" type="button">→</button>
+          </div>
+        </div>
+
+        <div id="yearView" class="year-grid"></div>
+
+        <div id="monthView" class="hidden">
+          <div class="dow-row focus-grid" style="margin-bottom:6px;">
+            <div class="dow">Mo</div><div class="dow">Di</div><div class="dow">Mi</div>
+            <div class="dow">Do</div><div class="dow">Fr</div><div class="dow">Sa</div><div class="dow">So</div>
+          </div>
+          <div id="monthGrid" class="days-grid focus-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Editor Sheet -->
+  <div id="sheetBackdrop" class="backdrop hidden">
+    <div class="sheet">
+      <div class="topbar">
+        <h2 id="sheetTitle" style="margin:0;font-size:1.1rem;">Tag</h2>
+        <button id="closeSheetBtn" class="btn-ghost btn-sm" type="button">Schließen</button>
+      </div>
+
+      <label>Schnellauswahl (aktueller Stand)</label>
+      <div id="quickButtons" class="quick-grid"></div>
+
+      <label for="plannedSelect">„Geplant war“ (bei Schichtwechsel / Tausch)</label>
+      <select id="plannedSelect">
+        <option value="">— Kein Wechsel —</option>
+        <option value="F">F (Früh)</option>
+        <option value="S">S (Spät)</option>
+        <option value="N">N (Nacht)</option>
+        <option value="FREI">Frei</option>
+      </select>
+
+      <label for="noteField">Notiz / Grund</label>
+      <input id="noteField" type="text" placeholder="z. B. getauscht mit Kollege, Schein bis Fr" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button id="undoBtn" class="btn-ghost" type="button">Rückgängig</button>
+        <button id="saveDayBtn" class="btn" type="button">Speichern</button>
+      </div>
+      <div id="sheetStatus" class="status"></div>
+
+      <h3 style="font-size:0.92rem;margin:16px 0 4px;color:var(--gold);">Änderungsverlauf (Audit-Log)</h3>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBP8Izr4dfMZf8reUTT-U1vPDDhc1MyG0M",
+      authDomain: "schichtplan-uka.firebaseapp.com",
+      projectId: "schichtplan-uka",
+      storageBucket: "schichtplan-uka.firebasestorage.app",
+      messagingSenderId: "341969211783",
+      appId: "1:341969211783:web:33209c9ab672569bd44322",
+      measurementId: "G-FWED1FL3D2"
+    };
+
+    const STATUSES = [
+      { id: "FREI", label: "Frei", short: "–" },
+      { id: "F", label: "Früh", short: "F" },
+      { id: "S", label: "Spät", short: "S" },
+      { id: "N", label: "Nacht", short: "N" },
+      { id: "U_GEN", label: "U (gen.)", short: "U" },
+      { id: "U_SPONT", label: "U (spontan)", short: "Us" },
+      { id: "K", label: "Krank", short: "K" },
+      { id: "GF", label: "Feiertag", short: "G.F" }
+    ];
+
+    const MONTHS = [
+      "Januar", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    await setPersistence(auth, browserLocalPersistence);
+
+    let currentYear = 2026;
+    let focusMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 11;
+    let yearData = { days: {} };
+    let activeDateKey = null;
+    let draftStatus = "FREI";
+
+    const authCard = document.getElementById("authCard");
+    const appCard = document.getElementById("appCard");
+    const yearSelect = document.getElementById("yearSelect");
+    const yearBadge = document.getElementById("yearBadge");
+    const syncStatus = document.getElementById("syncStatus");
+    const yearView = document.getElementById("yearView");
+    const monthView = document.getElementById("monthView");
+    const monthNav = document.getElementById("monthNav");
+    const monthLabel = document.getElementById("monthLabel");
+    const monthGrid = document.getElementById("monthGrid");
+    const statsRow = document.getElementById("statsRow");
+
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const sheetTitle = document.getElementById("sheetTitle");
+    const quickButtons = document.getElementById("quickButtons");
+    const plannedSelect = document.getElementById("plannedSelect");
+    const noteField = document.getElementById("noteField");
+    const historyList = document.getElementById("historyList");
+    const sheetStatus = document.getElementById("sheetStatus");
+
+    const pwInput = document.getElementById("password");
+    const togglePwBtn = document.getElementById("togglePwBtn");
+    togglePwBtn.addEventListener("click", () => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      togglePwBtn.textContent = hidden ? "Verbergen" : "Anzeigen";
+    });
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+    function getDayEntry(key) {
+      return yearData.days?.[key] || { status: "FREI", plannedFrom: "", note: "", history: [] };
+    }
+
+    function computeStats() {
+      const counts = { F: 0, S: 0, N: 0, U_GEN: 0, U_SPONT: 0, K: 0, GF: 0, SWAP: 0 };
+      for (const [k, entry] of Object.entries(yearData.days || {})) {
+        if (!k.startsWith(String(currentYear) + "-")) continue;
+        const st = entry.status || "FREI";
+        if (counts[st] !== undefined) counts[st]++;
+        if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
+      }
+      statsRow.innerHTML = [
+        ["Früh (F)", counts.F],
+        ["Spät (S)", counts.S],
+        ["Nacht (N)", counts.N],
+        ["Urlaub gen.", counts.U_GEN],
+        ["Urlaub spont.", counts.U_SPONT],
+        ["Krank (K)", counts.K],
+        ["Wechsel", counts.SWAP]
+      ].map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`).join("");
+    }
+
+    function createCell(y, m, day, isFocus = false) {
+      const el = document.createElement("div");
+      if (!day) {
+        el.className = "day-cell empty";
+        return el;
+      }
+      const key = dateKey(y, m, day);
+      const entry = getDayEntry(key);
+      const stObj = STATUSES.find(s => s.id === entry.status) || STATUSES[0];
+      const today = new Date();
+      const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === day;
+      const isSwap = entry.plannedFrom && entry.plannedFrom !== entry.status;
+
+      el.className = `day-cell st-${entry.status} ${isToday ? "today" : ""}`;
+      el.innerHTML = `
+        ${entry.note || entry.history?.length ? '<span class="dot"></span>' : ""}
+        <span class="num">${day}</span>
+        <span class="code">${stObj.short}</span>
+        ${isSwap ? `<span class="prev-tag">←${entry.plannedFrom}</span>` : ""}
+      `;
+      el.title = `${key}: ${stObj.label}${isSwap ? ` (geplant: ${entry.plannedFrom})` : ""}${entry.note ? " — " + entry.note : ""}`;
+      el.addEventListener("click", () => openSheet(key));
+      return el;
+    }
+
+    function renderYear() {
+      yearView.innerHTML = "";
+      for (let m = 0; m < 12; m++) {
+        const card = document.createElement("div");
+        card.className = "month-card";
+        const head = document.createElement("div");
+        head.className = "month-head";
+        head.innerHTML = `<span>${MONTHS[m]}</span><button class="btn-ghost btn-sm" type="button">Fokus</button>`;
+        head.querySelector("button").addEventListener("click", () => {
+          focusMonth = m;
+          switchTab("month");
+        });
+
+        const dow = document.createElement("div");
+        dow.className = "dow-row";
+        dow.innerHTML = ["Mo","Di","Mi","Do","Fr","Sa","So"].map(d => `<div class="dow">${d}</div>`).join("");
+
+        const grid = document.createElement("div");
+        grid.className = "days-grid";
+        const firstDow = (new Date(currentYear, m, 1).getDay() + 6) % 7;
+        const totalDays = new Date(currentYear, m + 1, 0).getDate();
+        for (let i = 0; i < firstDow; i++) grid.appendChild(createCell(currentYear, m, null));
+        for (let d = 1; d <= totalDays; d++) grid.appendChild(createCell(currentYear, m, d));
+
+        card.append(head, dow, grid);
+        yearView.appendChild(card);
+      }
+      computeStats();
+    }
+
+    function renderMonthFocus() {
+      monthLabel.textContent = `${MONTHS[focusMonth]} ${currentYear}`;
+      monthGrid.innerHTML = "";
+      const firstDow = (new Date(currentYear, focusMonth, 1).getDay() + 6) % 7;
+      const totalDays = new Date(currentYear, focusMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) monthGrid.appendChild(createCell(currentYear, focusMonth, null, true));
+      for (let d = 1; d <= totalDays; d++) monthGrid.appendChild(createCell(currentYear, focusMonth, d, true));
+      computeStats();
+    }
+
+    function switchTab(mode) {
+      const isYear = mode === "year";
+      document.getElementById("tabYear").classList.toggle("active", isYear);
+      document.getElementById("tabMonth").classList.toggle("active", !isYear);
+      yearView.classList.toggle("hidden", !isYear);
+      monthView.classList.toggle("hidden", isYear);
+      monthNav.classList.toggle("hidden", isYear);
+      if (!isYear) renderMonthFocus();
+    }
+
+    function openSheet(key) {
+      activeDateKey = key;
+      const entry = getDayEntry(key);
+      draftStatus = entry.status || "FREI";
+      sheetTitle.textContent = `Tag: ${key}`;
+      plannedSelect.value = entry.plannedFrom || "";
+      noteField.value = entry.note || "";
+      sheetStatus.textContent = "";
+
+      quickButtons.innerHTML = "";
+      for (const st of STATUSES) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `quick-btn st-${st.id} ${st.id === draftStatus ? "active" : ""}`;
+        b.textContent = st.label;
+        b.addEventListener("click", () => {
+          draftStatus = st.id;
+          quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
+          b.classList.add("active");
+        });
+        quickButtons.appendChild(b);
+      }
+
+      renderHistory(entry.history || []);
+      sheetBackdrop.classList.remove("hidden");
+    }
+
+    function renderHistory(hist) {
+      if (!hist.length) {
+        historyList.innerHTML = `<div class="hist-item"><span class="hist-meta">Noch keine Änderungen protokolliert.</span></div>`;
+        return;
+      }
+      historyList.innerHTML = [...hist].reverse().map(h => `
+        <div class="hist-item">
+          <div><strong>${h.summary}</strong></div>
+          <div class="hist-meta">${new Date(h.at).toLocaleString("de-DE")} · ${h.source || "Web"}</div>
+        </div>
+      `).join("");
+    }
+
+    async function loadYearData() {
+      const user = auth.currentUser;
+      if (!user) return;
+      syncStatus.textContent = `Lade ${currentYear}...`;
+      syncStatus.className = "status";
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)));
+        yearData = snap.exists() ? { days: snap.data().days || {} } : { days: {} };
+        syncStatus.textContent = `Synchronisiert (${currentYear})`;
+        syncStatus.className = "status ok";
+      } catch (e) {
+        syncStatus.textContent = "Ladefehler: " + e.message;
+        syncStatus.className = "status err";
+      }
+      renderYear();
+      if (!monthView.classList.contains("hidden")) renderMonthFocus();
+    }
+
+    async function persistYearData(statusMsg = "Gespeichert") {
+      const user = auth.currentUser;
+      if (!user) return;
+      await setDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)), {
+        year: currentYear,
+        days: yearData.days || {},
+        updatedAt: new Date().toISOString()
+      });
+      syncStatus.textContent = `${statusMsg} · ${new Date().toLocaleTimeString("de-DE")}`;
+      syncStatus.className = "status ok";
+    }
+
+    document.getElementById("saveDayBtn").addEventListener("click", async () => {
+      if (!activeDateKey) return;
+      const prev = getDayEntry(activeDateKey);
+      const nextPlanned = plannedSelect.value;
+      const nextNote = noteField.value.trim();
+      const history = Array.isArray(prev.history) ? [...prev.history] : [];
+
+      const parts = [];
+      if (prev.status !== draftStatus) parts.push(`${prev.status} → ${draftStatus}`);
+      if ((prev.plannedFrom || "") !== nextPlanned) parts.push(`Geplant: ${nextPlanned || "–"}`);
+      if ((prev.note || "") !== nextNote) parts.push(`Notiz: ${nextNote || "–"}`);
+
+      if (parts.length) {
+        history.push({
+          at: new Date().toISOString(),
+          source: /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop",
+          summary: parts.join(" · ")
+        });
+      }
+
+      yearData.days[activeDateKey] = {
+        status: draftStatus,
+        plannedFrom: nextPlanned,
+        note: nextNote,
+        history
+      };
+
+      try {
+        sheetStatus.textContent = "Speichere...";
+        await persistYearData("Tag gespeichert");
+        sheetStatus.textContent = "Gespeichert";
+        sheetStatus.className = "status ok";
+        renderHistory(history);
+        renderYear();
+        if (!monthView.classList.contains("hidden")) renderMonthFocus();
+      } catch (e) {
+        sheetStatus.textContent = "Fehler: " + e.message;
+        sheetStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", async () => {
+      if (!activeDateKey) return;
+      const prev = getDayEntry(activeDateKey);
+      const history = Array.isArray(prev.history) ? [...prev.history] : [];
+      if (!history.length) {
+        sheetStatus.textContent = "Kein vorheriger Stand vorhanden.";
+        return;
+      }
+      const last = history.pop();
+      const match = last.summary.match(/^([A-Z_]+)\s*→\s*([A-Z_]+)/);
+      const revertStatus = match ? match[1] : prev.status;
+      yearData.days[activeDateKey] = { ...prev, status: revertStatus, history };
+      try {
+        await persistYearData("Rückgängig gespeichert");
+        openSheet(activeDateKey);
+        renderYear();
+        if (!monthView.classList.contains("hidden")) renderMonthFocus();
+      } catch (e) {
+        sheetStatus.textContent = "Fehler: " + e.message;
+      }
+    });
+
+    document.getElementById("closeSheetBtn").addEventListener("click", () => sheetBackdrop.classList.add("hidden"));
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) sheetBackdrop.classList.add("hidden");
+    });
+
+    document.getElementById("tabYear").addEventListener("click", () => switchTab("year"));
+    document.getElementById("tabMonth").addEventListener("click", () => switchTab("month"));
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      focusMonth = (focusMonth + 11) % 12;
+      renderMonthFocus();
+    });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      focusMonth = (focusMonth + 1) % 12;
+      renderMonthFocus();
+    });
+
+    yearSelect.addEventListener("change", () => {
+      currentYear = Number(yearSelect.value);
+      yearBadge.textContent = String(currentYear);
+      loadYearData();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ year: currentYear, ...yearData }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `schichtplan-${currentYear}-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed.days || typeof parsed.days !== "object") throw new Error("Ungültiges Backup-Format");
+        yearData = { days: { ...yearData.days, ...parsed.days } };
+        await persistYearData("Backup importiert");
+        renderYear();
+        if (!monthView.classList.contains("hidden")) renderMonthFocus();
+      } catch (e) {
+        syncStatus.textContent = "Import-Fehler: " + e.message;
+        syncStatus.className = "status err";
+      }
+      importFile.value = "";
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const authStatus = document.getElementById("authStatus");
+      authStatus.textContent = "Logge ein...";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), pwInput.value);
+      } catch (e) {
+        authStatus.textContent = "Login fehlgeschlagen: " + e.message;
+        authStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authCard.classList.add("hidden");
+        appCard.classList.remove("hidden");
+        loadYearData();
+      } else {
+        appCard.classList.add("hidden");
+        authCard.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
