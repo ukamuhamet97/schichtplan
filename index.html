@@ -256,6 +256,12 @@
           </div>
         </div>
 
+        <div class="actions" style="margin-top:10px;gap:10px;font-size:0.84rem;color:var(--muted);">
+          <label style="margin:0;display:inline-flex;align-items:center;gap:6px;">
+            Jahresurlaub:
+            <input id="vacationQuotaInput" type="number" min="0" max="60" value="30" style="width:76px;margin-top:0;padding:5px 8px;font-size:0.86rem;" />
+          </label>
+        </div>
         <div id="statsRow" class="stats"></div>
 
         <div class="legend">
@@ -413,20 +419,42 @@
       return yearData.days?.[key] || { status: "FREI", plannedFrom: "", note: "", history: [] };
     }
 
+    function getQuotaKey() {
+      return `schichtplan_quota_${currentYear}`;
+    }
+
+    function getVacationQuota() {
+      const saved = Number(localStorage.getItem(getQuotaKey()));
+      return Number.isFinite(saved) && saved > 0 ? saved : 30;
+    }
+
     function computeStats() {
-      const counts = { F: 0, S: 0, N: 0, U_GEN: 0, U_SPONT: 0, K: 0, GF: 0, SWAP: 0 };
+      const counts = { F: 0, S: 0, N: 0, U_GEN: 0, U_SPONT: 0, K: 0, GF: 0, SWAP: 0, UPCOMING_U: 0 };
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
       for (const [k, entry] of Object.entries(yearData.days || {})) {
         if (!k.startsWith(String(currentYear) + "-")) continue;
         const st = entry.status || "FREI";
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
+        if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) {
+          counts.UPCOMING_U++;
+        }
       }
+
+      const quota = getVacationQuota();
+      const usedVacation = counts.U_GEN + counts.U_SPONT;
+      const remainingCarryover = quota - usedVacation;
+
       statsRow.innerHTML = [
         ["Früh (F)", counts.F],
         ["Spät (S)", counts.S],
         ["Nacht (N)", counts.N],
         ["Urlaub gen.", counts.U_GEN],
         ["Urlaub spont.", counts.U_SPONT],
+        ["Kommend U", counts.UPCOMING_U],
+        ["Rest / Übertrag", remainingCarryover],
         ["Krank (K)", counts.K],
         ["Wechsel", counts.SWAP]
       ].map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`).join("");
@@ -656,9 +684,19 @@
       renderMonthFocus();
     });
 
+    const quotaInput = document.getElementById("vacationQuotaInput");
+    quotaInput.value = String(getVacationQuota());
+    quotaInput.addEventListener("change", () => {
+      const val = Math.max(0, Number(quotaInput.value) || 0);
+      quotaInput.value = String(val);
+      localStorage.setItem(getQuotaKey(), String(val));
+      computeStats();
+    });
+
     yearSelect.addEventListener("change", () => {
       currentYear = Number(yearSelect.value);
       yearBadge.textContent = String(currentYear);
+      quotaInput.value = String(getVacationQuota());
       loadYearData();
     });
 
