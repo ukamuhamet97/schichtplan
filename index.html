@@ -289,6 +289,7 @@
           <div class="brand">
             <h1 style="margin:0;">Schichtplan</h1>
             <span id="yearBadge" class="badge-year">2026</span>
+            <span id="userBadge" class="badge-year hidden" style="background:rgba(34,197,94,0.14);color:#86efac;border-color:rgba(34,197,94,0.35);">Muhamet Uka</span>
           </div>
           <div class="actions">
             <select id="yearSelect" class="btn-sm" style="width:auto;">
@@ -431,7 +432,8 @@
     let yearData = { days: {} };
     let activeDateKey = null;
     let draftStatus = "FREI";
-    let sheetHistoryPushed = false;
+    let navDepth = 0;
+    let ignoreNextPop = false;
 
     const authCard = document.getElementById("authCard");
     const appCard = document.getElementById("appCard");
@@ -590,7 +592,12 @@
       computeStats();
     }
 
-    function switchTab(mode) {
+    function pushNavState(viewName) {
+      history.pushState({ app: "schichtplan", view: viewName, d: navDepth + 1 }, "", location.href);
+      navDepth++;
+    }
+
+    function applyTabUI(mode) {
       const isYear = mode === "year";
       document.getElementById("tabYear").classList.toggle("active", isYear);
       document.getElementById("tabMonth").classList.toggle("active", !isYear);
@@ -599,6 +606,14 @@
       monthNav.classList.toggle("hidden", isYear);
       document.getElementById("yearHint").classList.toggle("hidden", !isYear);
       if (!isYear) renderMonthFocus();
+    }
+
+    function switchTab(mode, fromUser = true) {
+      const wasMonth = !monthView.classList.contains("hidden");
+      applyTabUI(mode);
+      if (fromUser && mode === "month" && !wasMonth) {
+        pushNavState("month");
+      }
     }
 
     function openSheet(key) {
@@ -634,26 +649,36 @@
       }
 
       renderHistory(entry.history || []);
+      const wasHidden = sheetBackdrop.classList.contains("hidden");
       sheetBackdrop.classList.remove("hidden");
-      if (!sheetHistoryPushed) {
-        history.pushState({ sheet: key }, "", location.href);
-        sheetHistoryPushed = true;
+      if (wasHidden) {
+        pushNavState("sheet");
       }
     }
 
     function closeSheet(fromPopState = false) {
+      const wasOpen = !sheetBackdrop.classList.contains("hidden");
       sheetBackdrop.classList.add("hidden");
-      if (sheetHistoryPushed && !fromPopState) {
-        sheetHistoryPushed = false;
+      if (wasOpen && !fromPopState && navDepth > 0) {
+        navDepth--;
+        ignoreNextPop = true;
         history.back();
-      } else {
-        sheetHistoryPushed = false;
       }
     }
 
     window.addEventListener("popstate", () => {
+      if (ignoreNextPop) {
+        ignoreNextPop = false;
+        return;
+      }
+      if (navDepth > 0) navDepth--;
       if (!sheetBackdrop.classList.contains("hidden")) {
         closeSheet(true);
+        return;
+      }
+      if (!monthView.classList.contains("hidden")) {
+        switchTab("year", false);
+        return;
       }
     });
 
@@ -846,11 +871,21 @@
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, (user) => {
+      const userBadge = document.getElementById("userBadge");
       if (user) {
+        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "");
+        userBadge.textContent = displayName.toLowerCase().includes("uka") || displayName.toLowerCase().includes("muhamet")
+          ? "Muhamet Uka"
+          : (displayName || "Muhamet Uka");
+        userBadge.classList.remove("hidden");
         authCard.classList.add("hidden");
         appCard.classList.remove("hidden");
+        if (!history.state || !history.state.app) {
+          history.replaceState({ app: "schichtplan", view: "year", d: 0 }, "", location.href);
+        }
         loadYearData();
       } else {
+        userBadge.classList.add("hidden");
         appCard.classList.add("hidden");
         authCard.classList.remove("hidden");
       }
