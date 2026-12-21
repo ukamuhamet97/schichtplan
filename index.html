@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schichtplan</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+      --border: #262b36;
+      --ok: #2ecc71;
+      --err: #ff5c5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    input, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #101319;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .day {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .day:last-child { border-bottom: none; }
+    .day select { width: auto; min-width: 150px; margin-top: 0; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .hidden { display: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .topbar button { width: auto; margin-top: 0; padding: 8px 12px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="authCard" class="card">
+      <h1>Schichtplan Login</h1>
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" placeholder="deine@email.de" />
+      <label for="password">Passwort</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+      <button id="loginBtn" type="button">Einloggen</button>
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <div id="appCard" class="card hidden">
+      <div class="topbar">
+        <h1 style="margin:0;">Mein Schichtplan</h1>
+        <button id="logoutBtn" class="secondary" type="button">Logout</button>
+      </div>
+      <div class="row">
+        <div>
+          <label for="weekInput">Woche</label>
+          <input id="weekInput" type="week" />
+        </div>
+        <div>
+          <label for="noteInput">Notiz</label>
+          <input id="noteInput" type="text" placeholder="z. B. Vertretung" />
+        </div>
+      </div>
+      <div id="daysList" style="margin-top:12px;"></div>
+      <button id="saveBtn" type="button">Speichern</button>
+      <div id="appStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBP8Izr4dfMZf8reUTT-U1vPDDhc1MyG0M",
+      authDomain: "schichtplan-uka.firebaseapp.com",
+      projectId: "schichtplan-uka",
+      storageBucket: "schichtplan-uka.firebasestorage.app",
+      messagingSenderId: "341969211783",
+      appId: "1:341969211783:web:33209c9ab672569bd44322",
+      measurementId: "G-FWED1FL3D2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    await setPersistence(auth, browserLocalPersistence);
+
+    const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+    const SHIFTS = ["Frei", "Früh (06–14)", "Spät (14–22)", "Nacht (22–06)", "Baustelle", "Urlaub"];
+
+    const authCard = document.getElementById("authCard");
+    const appCard = document.getElementById("appCard");
+    const daysList = document.getElementById("daysList");
+    const weekInput = document.getElementById("weekInput");
+    const noteInput = document.getElementById("noteInput");
+    const authStatus = document.getElementById("authStatus");
+    const appStatus = document.getElementById("appStatus");
+
+    function renderDays(plan = {}) {
+      daysList.innerHTML = "";
+      for (const day of DAYS) {
+        const row = document.createElement("div");
+        row.className = "day";
+        const label = document.createElement("span");
+        label.textContent = day;
+        const select = document.createElement("select");
+        select.dataset.day = day;
+        for (const s of SHIFTS) {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          if (plan[day] === s) opt.selected = true;
+          select.appendChild(opt);
+        }
+        row.append(label, select);
+        daysList.appendChild(row);
+      }
+    }
+
+    function getCurrentISOWeek() {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    weekInput.value = getCurrentISOWeek();
+    renderDays();
+
+    async function loadPlan() {
+      const user = auth.currentUser;
+      if (!user) return;
+      const week = weekInput.value || getCurrentISOWeek();
+      const ref = doc(db, "users", user.uid, "schichtplan", week);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const data = snap.data();
+        renderDays(data.days || {});
+        noteInput.value = data.note || "";
+        appStatus.textContent = "Geladen";
+        appStatus.className = "status ok";
+      } else {
+        renderDays({});
+        noteInput.value = "";
+        appStatus.textContent = "Noch kein Eintrag für diese Woche";
+        appStatus.className = "status";
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      authStatus.textContent = "Logge ein...";
+      authStatus.className = "status";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+      } catch (e) {
+        authStatus.textContent = "Login fehlgeschlagen: " + e.message;
+        authStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const week = weekInput.value || getCurrentISOWeek();
+      const days = {};
+      daysList.querySelectorAll("select").forEach((sel) => {
+        days[sel.dataset.day] = sel.value;
+      });
+      try {
+        await setDoc(doc(db, "users", user.uid, "schichtplan", week), {
+          days,
+          note: noteInput.value.trim(),
+          updatedAt: new Date().toISOString()
+        });
+        appStatus.textContent = "Gespeichert";
+        appStatus.className = "status ok";
+      } catch (e) {
+        appStatus.textContent = "Fehler beim Speichern: " + e.message;
+        appStatus.className = "status err";
+      }
+    });
+
+    weekInput.addEventListener("change", loadPlan);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authCard.classList.add("hidden");
+        appCard.classList.remove("hidden");
+        loadPlan();
+      } else {
+        appCard.classList.add("hidden");
+        authCard.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
