@@ -261,26 +261,9 @@
         box-shadow: 0 0 10px 1px rgba(244, 114, 182, 0.38), inset 0 0 14px rgba(251, 113, 133, 0.22);
       }
     }
-    @keyframes vacationShimmer {
-      0% { transform: translateX(-140%) rotate(22deg); opacity: 0; }
-      25% { opacity: 0.32; }
-      55% { opacity: 0.1; }
-      100% { transform: translateX(240%) rotate(22deg); opacity: 0; }
-    }
     .st-U_GEN, .st-U_SPONT {
       overflow: hidden;
       animation: vacationGlow 3.6s ease-in-out infinite;
-    }
-    .st-U_GEN::after, .st-U_SPONT::after {
-      content: "";
-      position: absolute;
-      top: -40%;
-      left: -40%;
-      width: 45%;
-      height: 180%;
-      background: linear-gradient(90deg, transparent, rgba(255, 241, 242, 0.32), transparent);
-      pointer-events: none;
-      animation: vacationShimmer 5.6s ease-in-out infinite;
     }
     .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: var(--ug-border); border-style: solid; }
     .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); border-style: solid; }
@@ -349,6 +332,7 @@
     .sheet {
       width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+      touch-action: pan-y;
     }
     .quick-groups { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
     .quick-group {
@@ -1116,9 +1100,10 @@
           history.pushState({ schichtplanMonth: true, month: focusMonth }, "");
         } catch (_) {}
         requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-          const calCard = document.getElementById("calendarCard");
-          if (calCard) calCard.scrollIntoView({ block: "start", behavior: "instant" });
+          const target = monthView || document.getElementById("calendarCard");
+          if (target) {
+            target.scrollIntoView({ block: "start", behavior: "instant" });
+          }
         });
       } else {
         computeStats(null);
@@ -1214,6 +1199,10 @@
         quickButtons.appendChild(box);
       }
       sheetBackdrop.classList.remove("hidden");
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      sheetBackdrop.querySelector(".sheet").scrollTop = 0;
       try {
         history.pushState({ schichtplanSheet: true }, "");
         sheetPushedHistory = true;
