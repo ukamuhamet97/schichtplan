@@ -293,6 +293,7 @@
         <div class="topbar">
           <div class="brand">
             <h1 style="margin:0;">Schichtplan</h1>
+            <button id="quickViewToggleBtn" class="btn-ghost btn-sm" type="button">→ Monatsansicht</button>
           </div>
           <div class="actions">
             <select id="yearSelect" class="btn-sm" style="width:auto;">
@@ -353,17 +354,10 @@
 
           <div id="bulkBar" class="bulk-bar hidden">
             <strong id="bulkCount">0 Tage markiert</strong>
-            <select id="bulkStatusSelect" style="width:auto;margin-top:0;padding:6px 10px;font-size:0.84rem;">
-              <option value="F">F (Früh)</option>
-              <option value="S">S (Spät)</option>
-              <option value="N">N (Nacht)</option>
-              <option value="U_GEN">U (Urlaub)</option>
-              <option value="K">K (Krank)</option>
-              <option value="FREI">– (Frei)</option>
-              <option value="FEIERTAG_WORK">F🎊 (Feiertag Arbeit)</option>
-            </select>
-            <button id="bulkApplyBtn" class="btn btn-sm" type="button">Auf markierte anwenden</button>
-            <button id="bulkCancelBtn" class="btn-ghost btn-sm" type="button">Abbrechen</button>
+            <div style="display:flex;gap:8px;margin-left:auto;">
+              <button id="bulkEditBtn" class="btn btn-sm" type="button">Bearbeiten</button>
+              <button id="bulkCancelBtn" class="btn-ghost btn-sm" type="button">Abbrechen</button>
+            </div>
           </div>
         </div>
       </div>
@@ -493,9 +487,23 @@
     await setPersistence(auth, browserLocalPersistence);
 
     let currentYear = 2026;
-    let focusMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 11;
+    function getSavedFocusMonth(year) {
+      const raw = localStorage.getItem(`schichtplan_focus_month_${year}`);
+      const num = Number(raw);
+      if (raw !== null && Number.isInteger(num) && num >= 0 && num <= 11) return num;
+      return null;
+    }
+    function saveFocusMonth(year, month) {
+      localStorage.setItem(`schichtplan_focus_month_${year}`, String(month));
+    }
+    const savedInitialMonth = getSavedFocusMonth(currentYear);
+    let focusMonth = savedInitialMonth !== null
+      ? savedInitialMonth
+      : (new Date().getFullYear() === 2026 ? new Date().getMonth() : 11);
+    let hasOpenedMonthInSession = savedInitialMonth !== null;
     let yearData = { days: {} };
     let activeDateKey = null;
+    let activeDateKeys = [];
     let draftStatus = "FREI";
     let didAutoScrollYear = false;
 
@@ -631,9 +639,9 @@
       `;
 
       if (!isFocus) {
-        el.addEventListener("click", () => {
-          focusMonth = m;
-          switchTab("month", true);
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openSheet(key);
         });
       } else {
         // Long-press enters multi-select mode; in multi-select mode, tapping toggles days
@@ -712,7 +720,7 @@
         card.dataset.month = String(m);
         const head = document.createElement("div");
         head.className = "month-head";
-        head.innerHTML = `<span>${MONTHS[m]}</span><span style="font-size:0.75rem;color:var(--muted);">Öffnen →</span>`;
+        head.innerHTML = `<span>${MONTHS[m]}</span><button type="button" class="btn-ghost btn-sm open-month-btn" style="padding:3px 8px;font-size:0.74rem;">Monat →</button>`;
 
         const dow = document.createElement("div");
         dow.className = "dow-row";
@@ -726,10 +734,14 @@
         for (let d = 1; d <= totalDays; d++) grid.appendChild(createCell(currentYear, m, d));
 
         card.append(head, dow, grid);
-        card.addEventListener("click", () => {
-          focusMonth = m;
-          switchTab("month", true);
-        });
+        const openMonthBtn = head.querySelector(".open-month-btn");
+        if (openMonthBtn) {
+          openMonthBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            focusMonth = m;
+            switchTab("month", true);
+          });
+        }
         yearView.appendChild(card);
       }
 
@@ -763,24 +775,60 @@
       yearView.classList.toggle("hidden", !isYear);
       monthView.classList.toggle("hidden", isYear);
       monthNav.classList.toggle("hidden", isYear);
+      syncQuickViewButton();
       if (!isYear) {
+        hasOpenedMonthInSession = true;
+        saveFocusMonth(currentYear, focusMonth);
         renderMonthFocus();
+        try {
+          if (!history.state || !history.state.schichtplanMonth) {
+            history.pushState({ schichtplanMonth: true, month: focusMonth }, "");
+          }
+        } catch (_) {}
         if (shouldScroll) {
           setTimeout(() => monthView.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
         }
       }
     }
 
-    function openSheet(key) {
-      activeDateKey = key;
-      const entry = getDayEntry(key);
-      draftStatus = entry.status || "FREI";
-      const hName = (NI_HOLIDAYS[currentYear] && NI_HOLIDAYS[currentYear][key]) || getDayEntry(key).holidayName || "";
-      sheetTitle.textContent = hName ? `Tag: ${key} · 🎊 ${hName} (NI)` : `Tag: ${key}`;
-      plannedSelect.value = entry.plannedFrom || "";
-      noteField.value = entry.note || "";
-      swapBadgeField.value = entry.swapBadge || "";
-      sheetStatus.textContent = "";
+    let sheetPushedHistory = false;
+    let ignoringPopstate = false;
+
+    function syncQuickViewButton() {
+      const btn = document.getElementById("quickViewToggleBtn");
+      if (!btn) return;
+      const inMonth = !monthView.classList.contains("hidden");
+      btn.textContent = inMonth ? "→ Jahresansicht" : "→ Monatsansicht";
+    }
+
+    function openSheet(keysInput) {
+      const keys = Array.isArray(keysInput) ? [...keysInput].sort() : [keysInput];
+      activeDateKeys = keys;
+      activeDateKey = keys[0] || null;
+      const entries = keys.map(k => getDayEntry(k));
+      const first = entries[0] || { status: "FREI", plannedFrom: "", note: "", swapBadge: "" };
+
+      const allSameStatus = entries.every(e => (e.status || "FREI") === (first.status || "FREI"));
+      draftStatus = allSameStatus ? (first.status || "FREI") : "FREI";
+
+      if (keys.length === 1) {
+        const key = keys[0];
+        const hName = (NI_HOLIDAYS[currentYear] && NI_HOLIDAYS[currentYear][key]) || first.holidayName || "";
+        sheetTitle.textContent = hName ? `Tag: ${key} · 🎊 ${hName} (NI)` : `Tag: ${key}`;
+      } else {
+        sheetTitle.textContent = `${keys.length} Tage bearbeiten (${keys[0]} – ${keys[keys.length - 1]})`;
+      }
+
+      const allSamePlanned = entries.every(e => (e.plannedFrom || "") === (first.plannedFrom || ""));
+      const allSameNote = entries.every(e => (e.note || "") === (first.note || ""));
+      const allSameBadge = entries.every(e => (e.swapBadge || "") === (first.swapBadge || ""));
+
+      plannedSelect.value = allSamePlanned ? (first.plannedFrom || "") : "";
+      noteField.value = allSameNote ? (first.note || "") : "";
+      noteField.placeholder = keys.length > 1 && !allSameNote ? "Unterschiedlich (leer lassen = unverändert)" : "z. B. getauscht mit Kollege";
+      swapBadgeField.value = allSameBadge ? (first.swapBadge || "") : "";
+      swapBadgeField.placeholder = keys.length > 1 && !allSameBadge ? "Unterschiedlich (leer lassen = unverändert)" : "leer = automatisch (statt → Status)";
+      sheetStatus.textContent = keys.length > 1 ? "Änderungen (inkl. Schichtwechsel & Notiz) gelten für alle markierten Tage." : "";
 
       quickButtons.innerHTML = "";
       for (const st of STATUSES) {
@@ -796,9 +844,25 @@
         quickButtons.appendChild(b);
       }
       sheetBackdrop.classList.remove("hidden");
+      try {
+        history.pushState({ schichtplanSheet: true }, "");
+        sheetPushedHistory = true;
+      } catch (_) {
+        sheetPushedHistory = false;
+      }
     }
 
-    function closeSheet() { sheetBackdrop.classList.add("hidden"); }
+    function closeSheet(fromPopstate = false) {
+      sheetBackdrop.classList.add("hidden");
+      if (!fromPopstate && sheetPushedHistory) {
+        sheetPushedHistory = false;
+        ignoringPopstate = true;
+        history.back();
+        setTimeout(() => { ignoringPopstate = false; }, 120);
+      } else {
+        sheetPushedHistory = false;
+      }
+    }
 
     async function loadYearData() {
       const user = auth.currentUser;
@@ -853,50 +917,64 @@
     }
 
     document.getElementById("saveDayBtn").addEventListener("click", async () => {
-      if (!activeDateKey) return;
-      const prev = getDayEntry(activeDateKey);
+      const keys = activeDateKeys.length ? activeDateKeys : (activeDateKey ? [activeDateKey] : []);
+      if (!keys.length) return;
+      const isBulk = keys.length > 1;
       const nextPlanned = plannedSelect.value;
-      const nextNote = noteField.value.trim();
-      const nextSwapBadge = swapBadgeField.value.trim();
-      const history = Array.isArray(prev.history) ? [...prev.history] : [];
+      const nextNoteRaw = noteField.value.trim();
+      const nextSwapBadgeRaw = swapBadgeField.value.trim();
+      const src = /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop";
+      const nowIso = new Date().toISOString();
 
-      const parts = [];
-      if (prev.status !== draftStatus) parts.push(`${prev.status} → ${draftStatus}`);
-      if ((prev.plannedFrom || "") !== nextPlanned) parts.push(`statt ${nextPlanned || "–"}`);
-      if ((prev.note || "") !== nextNote) parts.push(nextNote || "Notiz gelöscht");
+      const entries = keys.map(k => getDayEntry(k));
+      const allSameNote = entries.every(e => (e.note || "") === (entries[0].note || ""));
+      const allSameBadge = entries.every(e => (e.swapBadge || "") === (entries[0].swapBadge || ""));
+      const allSamePlanned = entries.every(e => (e.plannedFrom || "") === (entries[0].plannedFrom || ""));
 
-      if (parts.length) {
-        history.push({
-          at: new Date().toISOString(),
-          source: /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop",
-          summary: parts.join(" · ")
-        });
+      for (const k of keys) {
+        const prev = getDayEntry(k);
+        const history = Array.isArray(prev.history) ? [...prev.history] : [];
+
+        const plannedToSave = (!isBulk || allSamePlanned || nextPlanned !== "") ? nextPlanned : (prev.plannedFrom || "");
+        const noteToSave = (!isBulk || allSameNote || nextNoteRaw !== "") ? nextNoteRaw : (prev.note || "");
+        const badgeToSave = (!isBulk || allSameBadge || nextSwapBadgeRaw !== "") ? nextSwapBadgeRaw : (prev.swapBadge || "");
+
+        const parts = [];
+        if (prev.status !== draftStatus) parts.push(`${prev.status} → ${draftStatus}`);
+        if ((prev.plannedFrom || "") !== plannedToSave) parts.push(`statt ${plannedToSave || "–"}`);
+        if ((prev.swapBadge || "") !== badgeToSave && badgeToSave) parts.push(`Badge: ${badgeToSave}`);
+        if ((prev.note || "") !== noteToSave) parts.push(noteToSave || "Notiz gelöscht");
+
+        if (parts.length) {
+          history.push({
+            at: nowIso,
+            source: src,
+            summary: isBulk ? `${parts.join(" · ")} (Mehrfach)` : parts.join(" · ")
+          });
+        }
+
+        yearData.days[k] = {
+          ...prev,
+          status: draftStatus,
+          plannedFrom: plannedToSave,
+          note: noteToSave,
+          swapBadge: badgeToSave,
+          history
+        };
       }
 
-      yearData.days[activeDateKey] = { status: draftStatus, plannedFrom: nextPlanned, note: nextNote, swapBadge: nextSwapBadge, history };
-      await persistYearData("Tag gespeichert");
+      await persistYearData(isBulk ? `${keys.length} Tage gespeichert` : "Tag gespeichert");
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
       closeSheet();
       renderYear();
       switchTab("month", true);
     });
 
-    document.getElementById("bulkApplyBtn").addEventListener("click", async () => {
-      const st = document.getElementById("bulkStatusSelect").value;
-      const src = /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop";
-      for (const k of selectedKeys) {
-        const prev = getDayEntry(k);
-        const hist = Array.isArray(prev.history) ? [...prev.history] : [];
-        if (prev.status !== st) {
-          hist.push({ at: new Date().toISOString(), source: src, summary: `${prev.status} → ${st} (Mehrfach)` });
-        }
-        yearData.days[k] = { ...prev, status: st, history: hist };
-      }
-      await persistYearData(`${selectedKeys.size} Tage geändert`);
-      selectedKeys.clear();
-      multiSelectMode = false;
-      updateBulkUI();
-      renderYear();
-      renderMonthFocus();
+    document.getElementById("bulkEditBtn").addEventListener("click", () => {
+      if (!selectedKeys.size) return;
+      openSheet(Array.from(selectedKeys));
     });
 
     document.getElementById("bulkCancelBtn").addEventListener("click", () => {
@@ -906,15 +984,21 @@
     });
 
     document.getElementById("undoBtn").addEventListener("click", async () => {
-      if (!activeDateKey) return;
-      const prev = getDayEntry(activeDateKey);
-      const history = Array.isArray(prev.history) ? [...prev.history] : [];
-      if (!history.length) return;
-      const last = history.pop();
-      const match = last.summary.match(/^([A-Z_]+)\s*→\s*([A-Z_]+)/);
-      const revertStatus = match ? match[1] : prev.status;
-      yearData.days[activeDateKey] = { ...prev, status: revertStatus, history };
+      const keys = activeDateKeys.length ? activeDateKeys : (activeDateKey ? [activeDateKey] : []);
+      if (!keys.length) return;
+      for (const k of keys) {
+        const prev = getDayEntry(k);
+        const history = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (!history.length) continue;
+        const last = history.pop();
+        const match = last.summary.match(/^([A-Z_]+)\s*→\s*([A-Z_]+)/);
+        const revertStatus = match ? match[1] : prev.status;
+        yearData.days[k] = { ...prev, status: revertStatus, history };
+      }
       await persistYearData("Rückgängig");
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
       closeSheet();
       renderYear();
       switchTab("month", true);
@@ -925,8 +1009,23 @@
 
     document.getElementById("tabYear").addEventListener("click", () => switchTab("year", false));
     document.getElementById("tabMonth").addEventListener("click", () => switchTab("month", true));
-    document.getElementById("prevMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 11) % 12; renderMonthFocus(); });
-    document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; renderMonthFocus(); });
+    document.getElementById("quickViewToggleBtn").addEventListener("click", () => {
+      const inMonth = !monthView.classList.contains("hidden");
+      switchTab(inMonth ? "year" : "month", !inMonth);
+    });
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPopstate) return;
+      if (!sheetBackdrop.classList.contains("hidden")) {
+        closeSheet(true);
+        return;
+      }
+      if (!monthView.classList.contains("hidden")) {
+        switchTab("year", false);
+      }
+    });
+    document.getElementById("prevMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 11) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
 
     const quotaInput = document.getElementById("vacationQuotaInput");
     quotaInput.value = String(getVacationQuota());
@@ -941,6 +1040,13 @@
       currentYear = Number(yearSelect.value);
       yearBadge.textContent = String(currentYear);
       didAutoScrollYear = false;
+      const savedM = getSavedFocusMonth(currentYear);
+      if (savedM !== null) {
+        focusMonth = savedM;
+      } else if (!hasOpenedMonthInSession) {
+        const now = new Date();
+        focusMonth = now.getFullYear() === currentYear ? now.getMonth() : 0;
+      }
       quotaInput.value = String(getVacationQuota());
       loadYearData();
     });
@@ -991,10 +1097,21 @@
 
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !monthView.classList.contains("hidden")) {
+        saveFocusMonth(currentYear, focusMonth);
+      }
+    });
+
     onAuthStateChanged(auth, (user) => {
       if (user) {
         authCard.classList.add("hidden");
         appCard.classList.remove("hidden");
+        const savedM = getSavedFocusMonth(currentYear);
+        if (savedM !== null) {
+          focusMonth = savedM;
+          hasOpenedMonthInSession = true;
+        }
         loadYearData();
       } else {
         appCard.classList.add("hidden");
