@@ -48,7 +48,7 @@
       padding: 12px 10px 56px;
     }
 
-    .wrap { max-width: 1140px; margin: 0 auto; }
+    .wrap { max-width: 1140px; margin: 0 auto; overflow-x: clip; }
 
     .card {
       background: var(--surface);
@@ -193,7 +193,6 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
-      touch-action: none;
     }
     .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
     .day-cell.today { outline: 2px solid var(--gold); }
@@ -352,7 +351,7 @@
             <div class="dow">Do</div><div class="dow">Fr</div><div class="dow">Sa</div><div class="dow">So</div>
           </div>
           <div id="monthGrid" class="days-grid focus-grid"></div>
-          <div class="sub" style="margin-top:8px;">Tipp: Tag gedrückt halten &amp; ziehen = mehrere Tage gleichzeitig ändern.</div>
+          <div class="sub" style="margin-top:8px;">Tipp: Tag gedrückt halten für Mehrfachauswahl, dann weitere Tage einfach antippen.</div>
 
           <div id="bulkBar" class="bulk-bar hidden">
             <strong id="bulkCount">0 Tage markiert</strong>
@@ -363,6 +362,7 @@
               <option value="U_GEN">U (Urlaub)</option>
               <option value="K">K (Krank)</option>
               <option value="FREI">– (Frei)</option>
+              <option value="FEIERTAG_WORK">F🎊 (Feiertag Arbeit)</option>
             </select>
             <button id="bulkApplyBtn" class="btn btn-sm" type="button">Auf markierte anwenden</button>
             <button id="bulkCancelBtn" class="btn-ghost btn-sm" type="button">Abbrechen</button>
@@ -479,6 +479,7 @@
     let isDragging = false;
     let dragAnchorKey = null;
     let selectedKeys = new Set();
+    let multiSelectMode = false;
 
     const appCard = document.getElementById("appCard");
     const authCard = document.getElementById("authCard");
@@ -606,31 +607,49 @@
           switchTab("month", true);
         });
       } else {
-        // Long-press / drag range selection
+        // Long-press enters multi-select mode; in multi-select mode, tapping toggles days
         let pressTimer = null;
+        let startX = 0, startY = 0;
+        let longPressTriggered = false;
+        let moved = false;
+
         el.addEventListener("pointerdown", (ev) => {
+          if (ev.pointerType === "mouse" && ev.button !== 0) return;
+          startX = ev.clientX;
+          startY = ev.clientY;
+          longPressTriggered = false;
+          moved = false;
           pressTimer = setTimeout(() => {
-            isDragging = true;
-            dragAnchorKey = key;
-            selectedKeys = new Set([key]);
-            updateBulkUI();
-          }, 260);
+            if (!moved) {
+              longPressTriggered = true;
+              multiSelectMode = true;
+              selectedKeys.add(key);
+              updateBulkUI();
+              if (navigator.vibrate) navigator.vibrate(25);
+            }
+          }, 420);
         });
-        el.addEventListener("pointerenter", () => {
-          if (!isDragging || !dragAnchorKey) return;
-          const a = Number(dragAnchorKey.slice(-2));
-          const b = Number(key.slice(-2));
-          const [minD, maxD] = [Math.min(a, b), Math.max(a, b)];
-          selectedKeys = new Set();
-          for (let d = minD; d <= maxD; d++) {
-            selectedKeys.add(dateKey(y, m, d));
+
+        el.addEventListener("pointermove", (ev) => {
+          if (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10) {
+            moved = true;
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
           }
-          updateBulkUI();
         });
-        const clearTimer = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+
+        const clearTimer = () => {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        };
+
         el.addEventListener("pointerup", () => {
           clearTimer();
-          if (!isDragging && selectedKeys.size === 0) {
+          if (longPressTriggered || moved) return;
+          if (multiSelectMode) {
+            if (selectedKeys.has(key)) selectedKeys.delete(key);
+            else selectedKeys.add(key);
+            if (selectedKeys.size === 0) multiSelectMode = false;
+            updateBulkUI();
+          } else {
             openSheet(key);
           }
         });
@@ -643,7 +662,7 @@
       document.querySelectorAll("#monthGrid .day-cell[data-key]").forEach(cell => {
         cell.classList.toggle("drag-selected", selectedKeys.has(cell.dataset.key));
       });
-      if (selectedKeys.size > 0) {
+      if (multiSelectMode || selectedKeys.size > 0) {
         bulkBar.classList.remove("hidden");
         bulkCount.textContent = `${selectedKeys.size} Tage markiert`;
       } else {
@@ -708,6 +727,7 @@
     function switchTab(mode, shouldScroll = false) {
       const isYear = mode === "year";
       selectedKeys.clear();
+      multiSelectMode = false;
       updateBulkUI();
       document.getElementById("tabYear").classList.toggle("active", isYear);
       document.getElementById("tabMonth").classList.toggle("active", !isYear);
@@ -818,6 +838,7 @@
       }
       await persistYearData(`${selectedKeys.size} Tage geändert`);
       selectedKeys.clear();
+      multiSelectMode = false;
       updateBulkUI();
       renderYear();
       renderMonthFocus();
@@ -825,6 +846,7 @@
 
     document.getElementById("bulkCancelBtn").addEventListener("click", () => {
       selectedKeys.clear();
+      multiSelectMode = false;
       updateBulkUI();
     });
 
