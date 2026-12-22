@@ -118,22 +118,26 @@
 
     /* Clean KPI strip */
     .quota-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-      margin-top: 10px; padding: 8px 10px; border-radius: 12px;
-      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.84rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem;
     }
     .quota-bar label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
     .quota-bar input { width: 68px; margin-top: 0; padding: 4px 7px; font-size: 0.88rem; text-align: center; }
 
     .stats {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px; margin-top: 8px;
+      gap: 6px; margin-top: 10px;
     }
     .stat {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 7px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
     }
-    .stat .k { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stat .v { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
+    .stat .k { font-size: 0.68rem; color: var(--muted); white-space: nowrap; letter-spacing: 0.01em; }
+    .stat .v { font-size: 1.12rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat.accent-gold .v { color: var(--gold); }
+    .stat.accent-pink .v { color: #f472b6; }
+    .stat.accent-red .v { color: #fca5a5; }
 
     .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
@@ -714,7 +718,7 @@
             ["Nacht", counts.N],
             ["Urlaub ges.", usedVacation],
             ["Rest", getVacationQuota() - usedVacation],
-            ["Kommend U", counts.UPCOMING_U],
+            ["Offen U", counts.UPCOMING_U],
             ["Krank", counts.K],
             ["Tausch", counts.SWAP]
           ]
@@ -725,11 +729,16 @@
             ["Urlaub", usedVacation],
             ["Krank", counts.K],
             ["Tausch", counts.SWAP],
-            ["Kommend U", counts.UPCOMING_U]
+            ["Offen U", counts.UPCOMING_U]
           ];
 
       statsRow.innerHTML = items
-        .map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`)
+        .map(([label, val]) => {
+          const cls = (label === "Rest" || label === "Tausch") ? "accent-gold"
+            : (label.startsWith("Urlaub") || label === "Offen U") ? "accent-pink"
+            : (label === "Krank") ? "accent-red" : "";
+          return `<div class="stat ${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
+        })
         .join("");
     }
 
@@ -922,10 +931,18 @@
         yearView.appendChild(card);
       }
 
-      didAutoScrollYear = true;
-
       computeStats();
       renderAuditTable();
+
+      if (!didAutoScrollYear && curM >= 0 && !yearView.classList.contains("hidden")) {
+        didAutoScrollYear = true;
+        requestAnimationFrame(() => {
+          const target = yearView.querySelector(`.month-card[data-month="${curM}"]`);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      }
     }
 
     function renderMonthFocus() {
