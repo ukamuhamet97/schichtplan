@@ -24,17 +24,17 @@
       --frei-bg: #0e121b;
       --frei-fg: #64748b;
 
-      --ug-bg: rgba(236, 72, 153, 0.28);
-      --ug-fg: #fdf2f8;
-      --ug-border: rgba(244, 114, 182, 0.85);
+      --ug-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.34) 0%, rgba(14, 165, 233, 0.28) 55%, rgba(56, 189, 248, 0.34) 100%);
+      --ug-fg: #fef9c3;
+      --ug-border: rgba(250, 204, 21, 0.92);
 
-      --us-bg: rgba(251, 113, 133, 0.30);
-      --us-fg: #fff1f2;
-      --us-border: rgba(251, 113, 133, 0.9);
+      --us-bg: linear-gradient(135deg, rgba(6, 182, 212, 0.34) 0%, rgba(251, 191, 36, 0.32) 60%, rgba(56, 189, 248, 0.34) 100%);
+      --us-fg: #ecfeff;
+      --us-border: rgba(103, 232, 249, 0.95);
 
-      --k-bg: rgba(239, 68, 68, 0.32);
-      --k-fg: #fef2f2;
-      --k-border: rgba(248, 113, 113, 0.9);
+      --k-bg: rgba(220, 38, 38, 0.34);
+      --k-fg: #fee2e2;
+      --k-border: rgba(248, 113, 113, 0.92);
     }
 
     * { box-sizing: border-box; }
@@ -208,8 +208,39 @@
     .st-FREI { background: var(--frei-bg); color: var(--frei-fg); border-color: rgba(148,163,184,0.14); }
     .day-cell.holiday { background: rgba(34, 197, 94, 0.28) !important; color: #dcfce7 !important; border-color: rgba(74, 222, 128, 0.92) !important; }
     .st-F, .st-S, .st-N { background: var(--work-bg); color: #e2e8f0; border-color: var(--work-border); }
+    @keyframes vacationGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.36), inset 0 0 10px rgba(56, 189, 248, 0.22);
+        filter: brightness(1);
+      }
+      50% {
+        box-shadow: 0 0 12px 1px rgba(56, 189, 248, 0.42), inset 0 0 14px rgba(250, 204, 21, 0.28);
+        filter: brightness(1.1);
+      }
+    }
+    @keyframes vacationShimmer {
+      0% { transform: translateX(-140%) rotate(22deg); opacity: 0; }
+      25% { opacity: 0.45; }
+      55% { opacity: 0.15; }
+      100% { transform: translateX(240%) rotate(22deg); opacity: 0; }
+    }
+    .st-U_GEN, .st-U_SPONT {
+      overflow: hidden;
+      animation: vacationGlow 3.4s ease-in-out infinite;
+    }
+    .st-U_GEN::after, .st-U_SPONT::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 45%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      pointer-events: none;
+      animation: vacationShimmer 5.2s ease-in-out infinite;
+    }
     .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: var(--ug-border); }
-    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); }
+    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); border-style: dashed; }
     .st-K { background: var(--k-bg); color: var(--k-fg); border-color: var(--k-border); }
 
     .day-cell.drag-selected {
@@ -403,8 +434,9 @@
           <span class="chip" style="background:var(--work-bg);border-color:var(--work-border);">F / S / N Arbeitstag</span>
           <span class="chip" style="background:var(--frei-bg);color:var(--frei-fg);">– Frei</span>
           <span class="chip" style="background:rgba(34,197,94,0.28);color:#dcfce7;border-color:rgba(74,222,128,0.92);">🎊 Gesetzl. Feiertag (NI)</span>
-          <span class="chip" style="background:var(--ug-bg);color:var(--ug-fg);border-color:var(--ug-border);">U Urlaub</span>
-          <span class="chip" style="background:var(--k-bg);color:var(--k-fg);border-color:var(--k-border);">K Krank</span>
+          <span class="chip" style="background:var(--ug-bg);color:var(--ug-fg);border-color:var(--ug-border);">☀️ U Urlaub</span>
+          <span class="chip" style="background:var(--us-bg);color:var(--us-fg);border-color:var(--us-border);border-style:dashed;">✨ U spont.</span>
+          <span class="chip" style="background:var(--k-bg);color:var(--k-fg);border-color:var(--k-border);">🤒 K Krank</span>
           <span class="chip"><span class="swap-pill" style="display:inline-block;">statt F → S</span> Schichtwechsel</span>
         </div>
         <div id="syncStatus" class="status">Bereit</div>
