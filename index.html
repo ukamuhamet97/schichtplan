@@ -401,9 +401,6 @@
     body.month-focus-mode .quota-bar,
     body.month-focus-mode #statsRow,
     body.month-focus-mode #syncStatus,
-    body.month-focus-mode .audit-card {
-      display: none !important;
-    }
     body.month-focus-mode .month-focus-card {
       margin-top: 0;
     }
@@ -465,7 +462,7 @@
         <div id="syncStatus" class="status">Bereit</div>
       </div>
 
-      <div id="calendarCard" class="card month-focus-card">
+      <div id="calendarCard" class="card month-focus-card"><div id="monthStatsRow" class="stats hidden" style="margin-top:0;margin-bottom:10px;"></div>
         <div class="nav-row">
           <div class="tabs">
             <button id="tabYear" class="tab active" type="button">Jahresansicht</button>
@@ -744,7 +741,7 @@
             ["Offen U", counts.UPCOMING_U]
           ];
 
-      statsRow.innerHTML = items
+      const htmlStats = items
         .map(([label, val]) => {
           const cls = (label === "Rest" || label === "Tausch") ? "accent-gold"
             : (label.startsWith("Urlaub") || label === "Offen U") ? "accent-pink"
@@ -752,6 +749,12 @@
           return `<div class="stat ${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
         })
         .join("");
+      statsRow.innerHTML = htmlStats;
+      const monthStatsRow = document.getElementById("monthStatsRow");
+      if (monthStatsRow) {
+        monthStatsRow.innerHTML = htmlStats;
+        monthStatsRow.classList.toggle("hidden", monthFilter === null);
+      }
     }
 
     function renderAuditTable(monthFilter = null) {
@@ -769,6 +772,16 @@
       rows.sort((a, b) => (a.at < b.at ? 1 : -1));
       const scopeLabel = monthFilter === null ? "Gesamtjahr" : MONTHS[monthFilter];
       auditCount.textContent = `${rows.length} Änderungen (${scopeLabel})`;
+      if (!rows.length && monthFilter !== null) {
+        for (const [k, entry] of Object.entries(yearData.days || {})) {
+          for (const h of (entry.history || [])) {
+            if (h.source === "Foto-Abgleich v24") continue;
+            rows.push({ date: k, at: h.at, summary: h.summary, source: h.source || "Web" });
+          }
+        }
+        rows.sort((a, b) => (a.at < b.at ? 1 : -1));
+        auditCount.textContent = `${rows.length} Änderungen (Gesamtjahr)`;
+      }
       if (!rows.length) {
         auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Keine manuellen Änderungen in ${scopeLabel}.</td></tr>`;
         return;
@@ -976,7 +989,7 @@
       const quotaBar = appCard.querySelector(".quota-bar");
       const syncEl = document.getElementById("syncStatus");
       if (summaryCard) summaryCard.classList.toggle("hidden", isMonthFocus);
-      if (auditCard) auditCard.classList.toggle("hidden", isMonthFocus);
+      if (auditCard) auditCard.classList.toggle("hidden", false);
       if (topbarActions) topbarActions.classList.toggle("hidden", isMonthFocus);
       if (quotaBar) quotaBar.classList.toggle("hidden", isMonthFocus);
       if (syncEl) syncEl.classList.toggle("hidden", isMonthFocus);
