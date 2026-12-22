@@ -658,10 +658,15 @@
 
     const pad = (n) => String(n).padStart(2, "0");
     const dateKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
-    function formatDateDE(key) {
+    const DOW_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    function formatDateDE(key, withDow = false) {
       if (!key) return "";
       const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      return m ? `${m[3]}.${m[2]}.${m[1]}` : key;
+      if (!m) return key;
+      const base = `${m[3]}.${m[2]}.${m[1]}`;
+      if (!withDow) return base;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${DOW_SHORT[dt.getDay()]} ${base}`;
     }
 
     function getDayEntry(key) {
@@ -737,11 +742,25 @@
         auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Keine manuellen Änderungen in ${scopeLabel}.</td></tr>`;
         return;
       }
+      function formatAuditSummary(summary, dateKeyStr) {
+        let s = String(summary || "");
+        // Replace "statt X" (when no "A → B" already present) with "<current/planned>➡️X"
+        const entry = getDayEntry(dateKeyStr);
+        const curStatus = entry.status || "FREI";
+        s = s.replace(/\bstatt\s+(FREI|F|S|N|U_GEN|U_SPONT|K|–)(?=\s|$|\()/g, (match, target) => {
+          if (s.includes("→") || s.includes("➡️")) return match;
+          const fromCode = entry.plannedFrom && entry.plannedFrom !== target ? entry.plannedFrom : curStatus;
+          return `${fromCode}➡️${target}`;
+        });
+        s = s.replace(/\s*→\s*/g, "➡️");
+        return s;
+      }
+
       auditTableBody.innerHTML = rows.slice(0, 60).map(r => `
         <tr>
-          <td><strong>${formatDateDE(r.date)}</strong></td>
+          <td><strong>${formatDateDE(r.date, true)}</strong></td>
           <td>${new Date(r.at).toLocaleString("de-DE")}</td>
-          <td class="note-col">${r.summary}</td>
+          <td class="note-col">${formatAuditSummary(r.summary, r.date)}</td>
           <td>${r.source}</td>
         </tr>
       `).join("");
@@ -1098,8 +1117,11 @@
         const badgeToSave = (!isBulk || allSameBadge || nextSwapBadgeRaw !== "") ? nextSwapBadgeRaw : (prev.swapBadge || "");
 
         const parts = [];
-        if (prev.status !== draftStatus) parts.push(`${prev.status} → ${draftStatus}`);
-        if ((prev.plannedFrom || "") !== plannedToSave) parts.push(`statt ${plannedToSave || "–"}`);
+        if (prev.status !== draftStatus) {
+          parts.push(`${prev.status}➡️${draftStatus}`);
+        } else if ((prev.plannedFrom || "") !== plannedToSave && plannedToSave) {
+          parts.push(`${prev.status}➡️${plannedToSave}`);
+        }
         if ((prev.swapBadge || "") !== badgeToSave && badgeToSave) parts.push(`Badge: ${badgeToSave}`);
         if ((prev.note || "") !== noteToSave) parts.push(noteToSave || "Notiz gelöscht");
 
