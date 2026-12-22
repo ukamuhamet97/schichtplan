@@ -466,7 +466,6 @@
             <button id="tabMonth" class="tab" type="button">Monatsansicht</button>
           </div>
           <div id="monthNav" class="actions hidden">
-            <button id="backToYearBtn" class="btn-ghost btn-sm" type="button">Jahr</button>
             <button id="prevMonthBtn" class="btn-ghost btn-sm" type="button">←</button>
             <strong id="monthLabel">Dezember 2026</strong>
             <button id="nextMonthBtn" class="btn-ghost btn-sm" type="button">→</button>
@@ -932,7 +931,11 @@
         yearView.appendChild(card);
       }
 
-      didAutoScrollYear = true;
+      if (window.innerWidth <= 760 && curM >= 0 && !didAutoScrollYear) {
+        didAutoScrollYear = true;
+        const target = yearView.querySelector(`.month-card[data-month="${curM}"]`);
+        if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      }
 
       computeStats();
       renderAuditTable();
@@ -949,19 +952,6 @@
       renderAuditTable(focusMonth);
     }
 
-    function setMonthFocusLayout(isMonthFocus) {
-      const summaryCard = appCard.querySelector(".card");
-      const auditCard = appCard.querySelectorAll(".card")[2];
-      const quotaBar = appCard.querySelector(".quota-bar");
-      const legend = appCard.querySelector(".legend");
-      const syncEl = document.getElementById("syncStatus");
-      if (summaryCard) summaryCard.classList.toggle("hidden", isMonthFocus);
-      if (auditCard) auditCard.classList.toggle("hidden", isMonthFocus);
-      if (quotaBar) quotaBar.classList.toggle("hidden", isMonthFocus);
-      if (legend) legend.classList.toggle("hidden", isMonthFocus);
-      if (syncEl) syncEl.classList.toggle("hidden", isMonthFocus);
-    }
-
     function switchTab(mode, shouldScroll = false) {
       const isYear = mode === "year";
       selectedKeys.clear();
@@ -972,7 +962,6 @@
       yearView.classList.toggle("hidden", !isYear);
       monthView.classList.toggle("hidden", isYear);
       monthNav.classList.toggle("hidden", isYear);
-      setMonthFocusLayout(!isYear);
       syncQuickViewButton();
       if (!isYear) {
         hasOpenedMonthInSession = true;
@@ -981,12 +970,14 @@
         try {
           history.pushState({ schichtplanMonth: true, month: focusMonth }, "");
         } catch (_) {}
-        window.scrollTo(0, 0);
+        if (shouldScroll) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
       } else {
         computeStats(null);
         renderAuditTable(null);
         if (shouldScroll) {
-          window.scrollTo(0, 0);
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
       }
     }
@@ -1248,7 +1239,6 @@
         } catch (_) {}
       }
     });
-    document.getElementById("backToYearBtn").addEventListener("click", () => switchTab("year", true));
     document.getElementById("prevMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 11) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
     document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
 
