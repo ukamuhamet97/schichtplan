@@ -350,9 +350,40 @@
       width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
-    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .quick-btn { margin-top: 0; padding: 9px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; border: 1px solid var(--border); cursor: pointer; }
-    .quick-btn.active { outline: 2px solid var(--gold); }
+    .quick-groups { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    .quick-group {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .quick-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .quick-group.grp-shifts .quick-group-title { color: #cbd5e1; }
+    .quick-group.grp-vacation { border-color: rgba(244, 114, 182, 0.35); }
+    .quick-group.grp-vacation .quick-group-title { color: #f472b6; }
+    .quick-group.grp-other { border-color: rgba(245, 158, 11, 0.3); }
+    .quick-group.grp-other .quick-group-title { color: var(--gold); }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
+    .quick-group.grp-vacation .quick-grid,
+    .quick-group.grp-other .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quick-btn {
+      margin-top: 0; padding: 9px 8px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 800; border: 1px solid var(--border);
+      cursor: pointer; background: var(--surface); color: var(--text);
+    }
+    .quick-btn.st-F, .quick-btn.st-S, .quick-btn.st-N { background: var(--work-bg); border-color: var(--work-border); }
+    .quick-btn.st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: var(--ug-border); }
+    .quick-btn.st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); }
+    .quick-btn.st-K { background: var(--k-bg); color: var(--k-fg); border-color: var(--k-border); }
+    .quick-btn.st-FREI { background: var(--frei-bg); color: #cbd5e1; border-color: rgba(148,163,184,0.28); }
+    .quick-btn.active { outline: 2px solid var(--gold); box-shadow: 0 0 0 2px rgba(245,158,11,0.22); }
     .status { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
@@ -569,7 +600,7 @@
       </div>
 
       <label>Aktuelle Schicht</label>
-      <div id="quickButtons" class="quick-grid"></div>
+      <div id="quickButtons" class="quick-groups"></div>
 
       <label for="swapBadgeField">Unterzeile / Wechsel-Badge (optional, z. B. F → S)</label>
       <input id="swapBadgeField" type="text" placeholder="leer = automatisch (statt → Status)" />
@@ -1144,17 +1175,35 @@
       sheetStatus.textContent = keys.length > 1 ? "Änderungen (inkl. Schichtwechsel & Notiz) gelten für alle markierten Tage." : "";
 
       quickButtons.innerHTML = "";
-      for (const st of STATUSES) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `quick-btn ${st.id === draftStatus ? "active" : ""}`;
-        b.textContent = st.label;
-        b.addEventListener("click", () => {
-          draftStatus = st.id;
-          quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
-          b.classList.add("active");
-        });
-        quickButtons.appendChild(b);
+      const groups = [
+        { title: "Schichten", cls: "grp-shifts", ids: ["F", "S", "N"] },
+        { title: "Urlaub", cls: "grp-vacation", ids: ["U_GEN", "U_SPONT"] },
+        { title: "Sonstiges", cls: "grp-other", ids: ["FREI", "K"] }
+      ];
+      for (const grp of groups) {
+        const box = document.createElement("div");
+        box.className = `quick-group ${grp.cls}`;
+        const titleEl = document.createElement("div");
+        titleEl.className = "quick-group-title";
+        titleEl.textContent = grp.title;
+        const gridEl = document.createElement("div");
+        gridEl.className = "quick-grid";
+        for (const id of grp.ids) {
+          const st = STATUSES.find(s => s.id === id);
+          if (!st) continue;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `quick-btn st-${st.id} ${st.id === draftStatus ? "active" : ""}`;
+          b.textContent = st.label;
+          b.addEventListener("click", () => {
+            draftStatus = st.id;
+            quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
+            b.classList.add("active");
+          });
+          gridEl.appendChild(b);
+        }
+        box.append(titleEl, gridEl);
+        quickButtons.appendChild(box);
       }
       sheetBackdrop.classList.remove("hidden");
       try {
