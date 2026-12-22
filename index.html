@@ -3,36 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan 2026 — Jahres- &amp; Monatsansicht</title>
+  <title>Schichtplan — Muhamet Uka</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #121620;
-      --surface-2: #181d2b;
-      --text: #f1f5f9;
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171c2b;
+      --surface-3: #1e2538;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #f59e0b;
       --gold-soft: rgba(245, 158, 11, 0.16);
-      --border: #252c3d;
+      --border: #273046;
       --ok: #22c55e;
       --err: #ef4444;
 
-      --f-bg: #161b26;
-      --f-fg: #94a3b8;
-      --s-bg: #161b26;
-      --s-fg: #94a3b8;
-      --n-bg: #161b26;
-      --n-fg: #94a3b8;
-      --ug-bg: rgba(244, 114, 182, 0.34);
-      --ug-fg: #fdf2f8;
-      --us-bg: rgba(251, 113, 133, 0.36);
-      --us-fg: #fff1f2;
-      --k-bg: rgba(239, 68, 68, 0.38);
-      --k-fg: #fef2f2;
-      --gf-bg: rgba(34, 197, 94, 0.28);
-      --gf-fg: #dcfce7;
-      --frei-bg: #121620;
+      /* Arbeitstage leicht abgehoben von Frei/Wochenende */
+      --work-bg: #1b2336;
+      --work-border: rgba(148, 163, 184, 0.28);
+      --frei-bg: #0e121b;
       --frei-fg: #64748b;
+
+      --ug-bg: rgba(236, 72, 153, 0.28);
+      --ug-fg: #fdf2f8;
+      --ug-border: rgba(244, 114, 182, 0.85);
+
+      --us-bg: rgba(251, 113, 133, 0.30);
+      --us-fg: #fff1f2;
+      --us-border: rgba(251, 113, 133, 0.9);
+
+      --k-bg: rgba(239, 68, 68, 0.32);
+      --k-fg: #fef2f2;
+      --k-border: rgba(248, 113, 113, 0.9);
     }
 
     * { box-sizing: border-box; }
@@ -40,148 +42,150 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #171c2b 0%, var(--bg) 52%);
+      background: linear-gradient(180deg, #111624 0%, var(--bg) 320px);
       color: var(--text);
       min-height: 100vh;
-      padding: 14px 12px 48px;
+      padding: 12px 10px 56px;
     }
 
-    .wrap { max-width: 1120px; margin: 0 auto; }
+    .wrap { max-width: 1140px; margin: 0 auto; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
     .hidden { display: none !important; }
 
     /* Auth */
     .auth-box { max-width: 420px; margin: 36px auto; }
-    h1 { font-size: 1.3rem; margin: 0 0 4px; letter-spacing: -0.01em; }
-    .sub { color: var(--muted); font-size: 0.86rem; margin: 0 0 14px; }
+    h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin: 0; }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
     input, select, textarea, button {
       width: 100%;
       margin-top: 6px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
     }
     .pw-wrap { position: relative; display: flex; align-items: center; margin-top: 6px; }
-    .pw-wrap input { margin-top: 0; padding-right: 82px; }
+    .pw-wrap input { margin-top: 0; padding-right: 84px; }
     .pw-toggle {
       position: absolute; right: 6px; width: auto; margin-top: 0;
       padding: 6px 10px; background: var(--surface); border: 1px solid var(--border);
       color: var(--gold); font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
+    button.btn { background: var(--gold); color: #0f172a; border: none; font-weight: 800; cursor: pointer; }
+    button.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; cursor: pointer; }
+    button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.82rem; }
 
-    button.btn {
-      background: var(--gold); color: #111827; border: none; font-weight: 700; cursor: pointer;
+    /* Header: Name prominent in its own row */
+    .name-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.16), rgba(245,158,11,0.12));
+      border: 1px solid rgba(34,197,94,0.38);
+      margin-bottom: 10px;
     }
-    button.btn:hover { filter: brightness(1.06); }
-    button.btn-ghost {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      font-weight: 600; cursor: pointer;
+    .name-banner .user-name {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #dcfce7;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
-    button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.84rem; }
-
-    /* Topbar */
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .badge-year {
-      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.35);
-      padding: 3px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.38);
+      padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
     }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
-    /* Stats */
+    /* Clean KPI strip */
+    .quota-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      margin-top: 10px; padding: 8px 10px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.84rem;
+    }
+    .quota-bar label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+    .quota-bar input { width: 68px; margin-top: 0; padding: 4px 7px; font-size: 0.88rem; text-align: center; }
+
     .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px; margin-top: 8px;
     }
     .stat {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 9px;
     }
-    .stat .k { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .stat .v { font-size: 1.02rem; font-weight: 800; margin-top: 1px; }
-    @media (max-width: 639px) {
-      .stats { grid-template-columns: repeat(4, 1fr); gap: 4px; }
-      .stat { padding: 6px 6px; border-radius: 8px; }
-      .stat .k { font-size: 0.62rem; }
-      .stat .v { font-size: 0.92rem; }
-    }
+    .stat .k { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat .v { font-size: 1.15rem; font-weight: 900; margin-top: 2px; }
 
-    /* Legend */
     .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .chip {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;
-      border: 1px solid var(--border);
+      padding: 4px 9px; border-radius: 9px; font-size: 0.75rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     }
 
-    /* Tabs & Month bar */
+    /* Navigation */
     .nav-row {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 12px;
+      gap: 8px; margin-bottom: 10px;
     }
     .tabs { display: flex; gap: 6px; }
     .tab {
-      width: auto; margin-top: 0; padding: 8px 14px; border-radius: 10px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer;
+      width: auto; margin-top: 0; padding: 8px 14px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 800; cursor: pointer;
     }
-    .tab.active { background: var(--gold); color: #111827; border-color: var(--gold); }
+    .tab.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
 
-    /* Year grid: 4 rows of 3 months (3 columns) */
-    .year-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    /* Year grid */
+    .year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 760px) {
+      .year-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     }
-    @media (max-width: 639px) {
-      body { padding: 8px 6px 40px; }
-      .card { padding: 12px 10px; border-radius: 14px; }
-      .year-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-      .month-card { min-width: 0; overflow: hidden; padding: 10px; border-radius: 12px; }
-      .month-head { font-size: 0.95rem; margin-bottom: 6px; }
-      .month-head .btn-sm { display: inline-flex; padding: 5px 10px; font-size: 0.78rem; }
-      .dow-row, .days-grid { gap: 4px; grid-auto-rows: auto; }
-      .dow { font-size: 0.72rem; padding-bottom: 4px; letter-spacing: 0; }
-      .day-cell { height: 42px !important; min-height: 42px !important; max-height: 42px !important; border-radius: 8px; padding: 2px; gap: 1px; }
-      .day-cell .num { font-size: 0.66rem; line-height: 1; }
-      .day-cell .code { font-size: 0.86rem; line-height: 1.1; }
-      .day-cell .prev-tag { display: block; font-size: 0.56rem; }
-            .st-U_GEN { background: var(--ug-bg) !important; color: var(--ug-fg) !important; border-color: rgba(244, 114, 182, 0.85) !important; }
-    }
-
-    .month-head {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-      font-weight: 700; font-size: 0.92rem; color: var(--gold);
-    }
-    .dow-row, .days-grid {
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center;
-    }
-    .dow { font-size: 0.68rem; color: var(--muted); padding-bottom: 3px; }
 
     .month-card {
-      min-width: 0;
-      overflow: hidden;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 11px;
+      cursor: pointer; scroll-margin-top: 12px;
     }
+    .month-card.current-month {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .month-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      font-weight: 800; font-size: 0.98rem; color: var(--gold);
+    }
+    .dow-row, .days-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center;
+    }
+    .dow { font-size: 0.7rem; color: var(--muted); padding-bottom: 2px; font-weight: 700; }
+
     .day-cell {
       position: relative;
       min-width: 0;
-      overflow: hidden;
-      min-height: 40px;
-      border-radius: 7px;
-      border: 1px solid rgba(255,255,255,0.16);
-      background: #1c2233;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--frei-bg);
+      color: var(--frei-fg);
       padding: 2px;
       display: flex;
       flex-direction: column;
@@ -189,57 +193,61 @@
       justify-content: center;
       cursor: pointer;
       user-select: none;
+      touch-action: none;
     }
-    .day-cell .num { color: #e2e8f0; font-weight: 600; }
     .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-    .day-cell.today { outline: 1.5px solid var(--gold); }
-    .day-cell .num { font-size: 0.64rem; color: var(--muted); line-height: 1; }
-    .day-cell .code { font-size: 0.82rem; font-weight: 800; line-height: 1.15; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .day-cell .prev-tag { font-size: 0.54rem; opacity: 0.78; line-height: 1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .day-cell.has-change {
-      /* Kein oranger Rahmen mehr, damit die Übersicht sauber bleibt */
-    }
-    .day-cell .dot {
-      position: absolute; top: 2px; right: 3px;
-      width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+    .day-cell.today { outline: 2px solid var(--gold); }
+    .day-cell .num { font-size: 0.66rem; opacity: 0.85; line-height: 1; }
+    .day-cell .code { font-size: 0.9rem; font-weight: 900; line-height: 1.1; }
+    .day-cell .swap-pill {
+      font-size: 0.56rem; font-weight: 800; line-height: 1;
+      padding: 1px 3px; border-radius: 4px;
+      background: rgba(245, 158, 11, 0.22); color: #fde68a;
     }
 
-    /* Status colors */
+    /* Subtle work-day vs free differentiation */
     .st-FREI { background: var(--frei-bg); color: var(--frei-fg); border-color: rgba(148,163,184,0.14); }
-    .st-F { background: var(--f-bg); color: var(--f-fg); border-color: rgba(148,163,184,0.22); }
-    .st-S { background: var(--s-bg); color: var(--s-fg); border-color: rgba(148,163,184,0.22); }
-    .st-N { background: var(--n-bg); color: var(--n-fg); border-color: rgba(148,163,184,0.22); }
-    .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: rgba(244,114,182,0.85); box-shadow: inset 0 0 0 1px rgba(244,114,182,0.35); }
-    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: rgba(251,113,133,0.9); box-shadow: inset 0 0 0 1px rgba(251,113,133,0.4); }
-    .st-K { background: var(--k-bg); color: var(--k-fg); border-color: rgba(239,68,68,0.9); box-shadow: inset 0 0 0 1px rgba(239,68,68,0.4); }
-    .st-GF { background: var(--gf-bg); color: var(--gf-fg); border-color: rgba(74,222,128,0.75); }
-    .day-cell.is-swap {
-      border-color: rgba(245, 158, 11, 0.45) !important;
-      background: rgba(245, 158, 11, 0.08);
+    .st-F, .st-S, .st-N { background: var(--work-bg); color: #e2e8f0; border-color: var(--work-border); }
+    .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: var(--ug-border); }
+    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); }
+    .st-K { background: var(--k-bg); color: var(--k-fg); border-color: var(--k-border); }
+
+    .day-cell.drag-selected {
+      outline: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.22) !important;
     }
 
-    /* Month focus view */
+    /* Month focus */
     #monthView {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px;
+      scroll-margin-top: 12px;
     }
-    .month-focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .focus-grid { gap: 6px !important; }
-    .focus-grid .day-cell {
-      height: auto !important;
-      min-height: 76px !important;
-      max-height: none !important;
-      border-radius: 10px;
-      padding: 6px 4px;
-      gap: 3px;
-    }
-    .focus-grid .num { font-size: 0.82rem; }
+    .focus-grid .day-cell { height: 74px; border-radius: 11px; gap: 2px; }
+    .focus-grid .num { font-size: 0.78rem; }
     .focus-grid .code { font-size: 1.15rem; }
-    .focus-grid .prev-tag { font-size: 0.7rem; }
+    .focus-grid .swap-pill { font-size: 0.68rem; }
 
-    /* Sheet / Modal */
+    /* Bulk bar during drag-select */
+    .bulk-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Audit table */
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table.audit-table {
+      width: 100%; border-collapse: collapse; font-size: 0.82rem;
+    }
+    table.audit-table th, table.audit-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
+      white-space: nowrap;
+    }
+    table.audit-table th { color: var(--gold); font-weight: 800; background: var(--surface-2); }
+    table.audit-table td.note-col { white-space: normal; min-width: 150px; }
+
+    /* Sheet */
     .backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: flex; align-items: flex-end; justify-content: center; z-index: 50; padding: 10px;
@@ -249,21 +257,10 @@
       width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
-    .quick-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px;
-    }
-    .quick-btn {
-      margin-top: 0; padding: 9px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
-      border: 1px solid var(--border); cursor: pointer;
-    }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .quick-btn { margin-top: 0; padding: 9px 6px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; border: 1px solid var(--border); cursor: pointer; }
     .quick-btn.active { outline: 2px solid var(--gold); }
-    .history-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
-    .hist-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; font-size: 0.8rem;
-    }
-    .hist-meta { color: var(--muted); font-size: 0.72rem; }
-    .status { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    .status { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
   </style>
@@ -273,7 +270,7 @@
     <!-- Login -->
     <div id="authCard" class="card auth-box">
       <h1>Schichtplan Login</h1>
-      <p class="sub">Jahresansicht, Schichtwechsel &amp; Änderungsverlauf</p>
+      <p class="sub">Jahresansicht, Schichtwechsel &amp; Verlauf</p>
       <label for="email">E-Mail</label>
       <input id="email" type="email" autocomplete="username" placeholder="deine@email.de" />
       <label for="password">Passwort</label>
@@ -288,40 +285,44 @@
     <!-- Main App -->
     <div id="appCard" class="hidden">
       <div class="card">
+        <div class="name-banner">
+          <span class="user-name">Muhamet Uka</span>
+          <span id="yearBadge" class="badge-year">2026</span>
+        </div>
+
         <div class="topbar">
           <div class="brand">
             <h1 style="margin:0;">Schichtplan</h1>
-            <span id="yearBadge" class="badge-year">2026</span>
-            <span id="userBadge" class="badge-year hidden" style="background:rgba(34,197,94,0.14);color:#86efac;border-color:rgba(34,197,94,0.35);">Muhamet Uka</span>
           </div>
           <div class="actions">
             <select id="yearSelect" class="btn-sm" style="width:auto;">
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
-            <button id="exportBtn" class="btn-ghost btn-sm" type="button">JSON-Backup</button>
             <button id="seed2026Btn" class="btn-ghost btn-sm" type="button">2026-Foto</button>
+            <button id="exportBtn" class="btn-ghost btn-sm" type="button">Backup</button>
             <button id="importBtn" class="btn-ghost btn-sm" type="button">Import</button>
             <input id="importFile" type="file" accept="application/json" class="hidden" />
             <button id="logoutBtn" class="btn-ghost btn-sm" type="button">Logout</button>
           </div>
         </div>
 
-        <div class="actions" style="margin-top:10px;gap:10px;font-size:0.84rem;color:var(--muted);">
-          <label style="margin:0;display:inline-flex;align-items:center;gap:6px;">
-            Jahresurlaub:
-            <input id="vacationQuotaInput" type="number" min="0" max="60" value="30" style="width:76px;margin-top:0;padding:5px 8px;font-size:0.86rem;" />
+        <div class="quota-bar">
+          <label>
+            Gesamturlaub (inkl. Übertrag):
+            <input id="vacationQuotaInput" type="number" min="0" max="90" value="43" />
           </label>
+          <span class="sub">13 aus Vorjahr + 30 regulär = 43</span>
         </div>
+
         <div id="statsRow" class="stats"></div>
 
         <div class="legend">
-          <span class="chip" style="background:var(--f-bg);color:var(--f-fg);">F Früh</span>
-          <span class="chip" style="background:var(--s-bg);color:var(--s-fg);">S Spät</span>
-          <span class="chip" style="background:var(--n-bg);color:var(--n-fg);">N Nacht</span>
-          <span class="chip st-U_GEN">U Urlaub</span>
-          <span class="chip st-K">K Krank</span>
-          <span class="chip" style="background:var(--surface-2);color:var(--muted);">←Vorher Wechsel</span>
+          <span class="chip" style="background:var(--work-bg);border-color:var(--work-border);">F / S / N Arbeitstag</span>
+          <span class="chip" style="background:var(--frei-bg);color:var(--frei-fg);">– Frei / Feiertag</span>
+          <span class="chip" style="background:var(--ug-bg);color:var(--ug-fg);border-color:var(--ug-border);">U Urlaub</span>
+          <span class="chip" style="background:var(--k-bg);color:var(--k-fg);border-color:var(--k-border);">K Krank</span>
+          <span class="chip"><span class="swap-pill" style="display:inline-block;">statt F → S</span> Schichtwechsel</span>
         </div>
         <div id="syncStatus" class="status">Bereit</div>
       </div>
@@ -330,9 +331,8 @@
         <div class="nav-row">
           <div class="tabs">
             <button id="tabYear" class="tab active" type="button">Jahresansicht</button>
-            <button id="tabMonth" class="tab" type="button">Monatsfokus</button>
+            <button id="tabMonth" class="tab" type="button">Monatsansicht</button>
           </div>
-          <div id="yearHint" class="sub" style="margin:0;font-size:0.76rem;">Tipp auf Monat = vergrößern</div>
           <div id="monthNav" class="actions hidden">
             <button id="prevMonthBtn" class="btn-ghost btn-sm" type="button">←</button>
             <strong id="monthLabel">Dezember 2026</strong>
@@ -348,6 +348,42 @@
             <div class="dow">Do</div><div class="dow">Fr</div><div class="dow">Sa</div><div class="dow">So</div>
           </div>
           <div id="monthGrid" class="days-grid focus-grid"></div>
+          <div class="sub" style="margin-top:8px;">Tipp: Tag gedrückt halten &amp; ziehen = mehrere Tage gleichzeitig ändern.</div>
+
+          <div id="bulkBar" class="bulk-bar hidden">
+            <strong id="bulkCount">0 Tage markiert</strong>
+            <select id="bulkStatusSelect" style="width:auto;margin-top:0;padding:6px 10px;font-size:0.84rem;">
+              <option value="F">F (Früh)</option>
+              <option value="S">S (Spät)</option>
+              <option value="N">N (Nacht)</option>
+              <option value="U_GEN">U (Urlaub)</option>
+              <option value="K">K (Krank)</option>
+              <option value="FREI">– (Frei)</option>
+            </select>
+            <button id="bulkApplyBtn" class="btn btn-sm" type="button">Auf markierte anwenden</button>
+            <button id="bulkCancelBtn" class="btn-ghost btn-sm" type="button">Abbrechen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separate Audit Table -->
+      <div class="card">
+        <div class="topbar">
+          <h2 style="margin:0;font-size:1.05rem;color:var(--gold);">Änderungsverlauf (Tabelle)</h2>
+          <span id="auditCount" class="sub">0 Einträge</span>
+        </div>
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Wann geändert</th>
+                <th>Änderung</th>
+                <th>Quelle</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -361,29 +397,26 @@
         <button id="closeSheetBtn" class="btn-ghost btn-sm" type="button">Schließen</button>
       </div>
 
-      <label>Schnellauswahl (aktueller Stand)</label>
+      <label>Aktuelle Schicht</label>
       <div id="quickButtons" class="quick-grid"></div>
 
-      <label for="plannedSelect">„Geplant war“ (bei Schichtwechsel / Tausch)</label>
+      <label for="plannedSelect">Eigentlich geplant war (bei Tausch)</label>
       <select id="plannedSelect">
-        <option value="">— Kein Wechsel —</option>
+        <option value="">— Kein Tausch —</option>
         <option value="F">F (Früh)</option>
         <option value="S">S (Spät)</option>
         <option value="N">N (Nacht)</option>
-        <option value="FREI">Frei</option>
+        <option value="FREI">– (Frei)</option>
       </select>
 
-      <label for="noteField">Notiz / Grund</label>
-      <input id="noteField" type="text" placeholder="z. B. getauscht mit Kollege, Schein bis Fr" />
+      <label for="noteField">Notiz</label>
+      <input id="noteField" type="text" placeholder="z. B. getauscht mit Kollege" />
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
         <button id="undoBtn" class="btn-ghost" type="button">Rückgängig</button>
         <button id="saveDayBtn" class="btn" type="button">Speichern</button>
       </div>
       <div id="sheetStatus" class="status"></div>
-
-      <h3 style="font-size:0.92rem;margin:16px 0 4px;color:var(--gold);">Änderungsverlauf (Audit-Log)</h3>
-      <div id="historyList" class="history-list"></div>
     </div>
   </div>
 
@@ -412,8 +445,8 @@
       { id: "F", label: "Früh", short: "F" },
       { id: "S", label: "Spät", short: "S" },
       { id: "N", label: "Nacht", short: "N" },
-      { id: "U_GEN", label: "U (genehmigt)", short: "U" },
-      { id: "U_SPONT", label: "U (spontan)", short: "U" },
+      { id: "U_GEN", label: "Urlaub", short: "U" },
+      { id: "U_SPONT", label: "U spont.", short: "U" },
       { id: "K", label: "Krank", short: "K" }
     ];
 
@@ -422,7 +455,8 @@
       "Juli", "August", "September", "Oktober", "November", "Dezember"
     ];
 
-    const EMBEDDED_2026_DAYS = {"2026-01-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-01-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-01-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-01-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-01-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-01-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-23":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-01-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-01-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-01-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-13":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-02-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-02-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-02-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-02-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-02-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-02-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-02-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-26":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-02-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-10":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-11":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-12":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-03-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-03-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-03-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-03-23":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-24":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-27":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-03-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-03-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-03-31":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-04-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-07":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-04-13":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-04-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-04-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-04-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-04-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-20":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-21":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-04-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-04-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-28":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-04-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-05-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-05-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-05-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: N"}]},"2026-05-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-05-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-05-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-05-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-05-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-05-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-05-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-05-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: FREI"}]},"2026-05-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: U_GEN"}]},"2026-05-16":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-05-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-05-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-19":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-05-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: FREI"}]},"2026-05-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:39:00.000Z","source":"Foto-Abgleich","summary":"Als FREI eingetragen (keine eigene Feiertagsmarkierung)"}]},"2026-05-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: U_GEN"}]},"2026-05-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: U_GEN"}]},"2026-05-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: N"}]},"2026-05-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: N"}]},"2026-05-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: FREI"}]},"2026-05-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: FREI"}]},"2026-05-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T13:38:00.000Z","source":"Foto-Abgleich","summary":"Korrigiert nach Screenshot: FREI"}]},"2026-06-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-06-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-06-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-06-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-06-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-06-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-06-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-07-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-07-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-07-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-07-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-07-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-07-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-07-26":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-07-31":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-08-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-08-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-08-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-08-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-08-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: U_GEN"}]},"2026-08-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-08-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-08-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-08-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-08-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-08-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-25":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: S"}]},"2026-08-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-08-31":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: F"}]},"2026-09-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-09-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-09-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-09-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-09-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-09-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-09-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-09-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-09-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-10-13":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-16":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_GEN"}]},"2026-10-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-23":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-10-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-10-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-10-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-11-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-11-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-11-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-11-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: F"}]},"2026-11-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-13":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-16":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_SPONT"}]},"2026-11-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-11-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-11-19":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S"}]},"2026-11-20":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_SPONT"}]},"2026-11-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-23":{"status":"S","plannedFrom":"F","note":"Wechsel aus Foto","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: S (geplant: F)"}]},"2026-11-24":{"status":"K","plannedFrom":"F","note":"Wechsel aus Foto","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: K (geplant: F)"}]},"2026-11-25":{"status":"K","plannedFrom":"F","note":"Wechsel aus Foto","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: K (geplant: F)"}]},"2026-11-26":{"status":"U_SPONT","plannedFrom":"K","note":"Wechsel aus Foto","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_SPONT (geplant: K)"}]},"2026-11-27":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_SPONT"}]},"2026-11-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: FREI"}]},"2026-11-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: N"}]},"2026-11-30":{"status":"U_SPONT","plannedFrom":"N","note":"Wechsel aus Foto","history":[{"at":"2026-12-21T09:28:00.000Z","source":"Foto-Import","summary":"Importiert: U_SPONT (geplant: N)"}]},"2026-12-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: FREI"}]},"2026-12-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: FREI"}]},"2026-12-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: FREI"}]},"2026-12-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-12-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-12-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-12-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-12-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: F"}]},"2026-12-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: FREI"}]},"2026-12-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-21T10:50:00.000Z","source":"Foto-Korrektur","summary":"Korrigiert: N"}]},"2026-12-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-12-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-12-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-12-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-12-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]},"2026-12-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-12-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-12-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: S"}]},"2026-12-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-21T12:28:00.000Z","source":"Foto-Abgleich","summary":"Foto: FREI"}]}};
+    const EMBEDDED_2026_DAYS = {"2026-01-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-02-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-26":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-10":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-11":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-12":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-03-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-03-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-23":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-24":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-27":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-31":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-07":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-13":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-20":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-21":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-28":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-13":{"status":"U_SPONT","plannedFrom":"F","note":"F / U","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"},{"at":"2026-12-22T08:22:00.000Z","source":"Foto-Abgleich v24","summary":"F → U_SPONT (F / U)"}]},"2026-05-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-05-16":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-19":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-05-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-05-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-06-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-06-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-26":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-08-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-25":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-31":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-10-13":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-16":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-16":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-19":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-20":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-23":{"status":"S","plannedFrom":"F","note":"Wechsel: F → S","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S (statt F)"}]},"2026-11-24":{"status":"K","plannedFrom":"F","note":"Wechsel: F → K","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"K (statt F)"}]},"2026-11-25":{"status":"K","plannedFrom":"F","note":"Wechsel: F → K","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"K (statt F)"}]},"2026-11-26":{"status":"U_SPONT","plannedFrom":"K","note":"Wechsel: K → U","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT (statt K)"}]},"2026-11-27":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-30":{"status":"U_SPONT","plannedFrom":"N","note":"Wechsel: N → U","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT (statt N)"}]},"2026-12-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]}};
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -433,11 +467,15 @@
     let yearData = { days: {} };
     let activeDateKey = null;
     let draftStatus = "FREI";
-    let navDepth = 0;
-    let ignoreNextPop = false;
+    let didAutoScrollYear = false;
 
-    const authCard = document.getElementById("authCard");
+    // Drag-select state
+    let isDragging = false;
+    let dragAnchorKey = null;
+    let selectedKeys = new Set();
+
     const appCard = document.getElementById("appCard");
+    const authCard = document.getElementById("authCard");
     const yearSelect = document.getElementById("yearSelect");
     const yearBadge = document.getElementById("yearBadge");
     const syncStatus = document.getElementById("syncStatus");
@@ -447,21 +485,24 @@
     const monthLabel = document.getElementById("monthLabel");
     const monthGrid = document.getElementById("monthGrid");
     const statsRow = document.getElementById("statsRow");
+    const auditTableBody = document.getElementById("auditTableBody");
+    const auditCount = document.getElementById("auditCount");
 
     const sheetBackdrop = document.getElementById("sheetBackdrop");
     const sheetTitle = document.getElementById("sheetTitle");
     const quickButtons = document.getElementById("quickButtons");
     const plannedSelect = document.getElementById("plannedSelect");
     const noteField = document.getElementById("noteField");
-    const historyList = document.getElementById("historyList");
     const sheetStatus = document.getElementById("sheetStatus");
 
+    const bulkBar = document.getElementById("bulkBar");
+    const bulkCount = document.getElementById("bulkCount");
+
     const pwInput = document.getElementById("password");
-    const togglePwBtn = document.getElementById("togglePwBtn");
-    togglePwBtn.addEventListener("click", () => {
+    document.getElementById("togglePwBtn").addEventListener("click", () => {
       const hidden = pwInput.type === "password";
       pwInput.type = hidden ? "text" : "password";
-      togglePwBtn.textContent = hidden ? "Verbergen" : "Anzeigen";
+      document.getElementById("togglePwBtn").textContent = hidden ? "Verbergen" : "Anzeigen";
     });
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -471,13 +512,11 @@
       return yearData.days?.[key] || { status: "FREI", plannedFrom: "", note: "", history: [] };
     }
 
-    function getQuotaKey() {
-      return `schichtplan_quota_${currentYear}`;
-    }
-
+    function getQuotaKey() { return `schichtplan_quota_${currentYear}`; }
     function getVacationQuota() {
       const saved = Number(localStorage.getItem(getQuotaKey()));
-      return Number.isFinite(saved) && saved > 0 ? saved : 30;
+      if (Number.isFinite(saved) && saved > 0) return saved;
+      return currentYear === 2026 ? 43 : 30;
     }
 
     function computeStats() {
@@ -490,26 +529,48 @@
         const st = entry.status || "FREI";
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
-        if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) {
-          counts.UPCOMING_U++;
-        }
+        if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) counts.UPCOMING_U++;
       }
 
       const quota = getVacationQuota();
       const usedVacation = counts.U_GEN + counts.U_SPONT;
-      const remainingCarryover = quota - usedVacation;
+      const rest = quota - usedVacation;
 
       statsRow.innerHTML = [
-        ["Früh (F)", counts.F],
-        ["Spät (S)", counts.S],
-        ["Nacht (N)", counts.N],
-        ["Urlaub gen.", counts.U_GEN],
-        ["Urlaub spont.", counts.U_SPONT],
+        ["Früh", counts.F],
+        ["Spät", counts.S],
+        ["Nacht", counts.N],
+        ["Urlaub ges.", usedVacation],
+        ["Rest", rest],
         ["Kommend U", counts.UPCOMING_U],
-        ["Rest / Übertrag", remainingCarryover],
-        ["Krank (K)", counts.K],
-        ["Wechsel", counts.SWAP]
+        ["Krank", counts.K],
+        ["Tausch", counts.SWAP]
       ].map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`).join("");
+    }
+
+    function renderAuditTable() {
+      const rows = [];
+      for (const [k, entry] of Object.entries(yearData.days || {})) {
+        if (!k.startsWith(String(currentYear) + "-")) continue;
+        for (const h of (entry.history || [])) {
+          if (h.source === "Foto-Abgleich v24") continue;
+          rows.push({ date: k, at: h.at, summary: h.summary, source: h.source || "Web" });
+        }
+      }
+      rows.sort((a, b) => (a.at < b.at ? 1 : -1));
+      auditCount.textContent = `${rows.length} Änderungen`;
+      if (!rows.length) {
+        auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Noch keine manuellen Änderungen protokolliert.</td></tr>`;
+        return;
+      }
+      auditTableBody.innerHTML = rows.slice(0, 60).map(r => `
+        <tr>
+          <td><strong>${r.date}</strong></td>
+          <td>${new Date(r.at).toLocaleString("de-DE")}</td>
+          <td class="note-col">${r.summary}</td>
+          <td>${r.source}</td>
+        </tr>
+      `).join("");
     }
 
     function createCell(y, m, day, isFocus = false) {
@@ -525,38 +586,79 @@
       const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === day;
       const isSwap = entry.plannedFrom && entry.plannedFrom !== entry.status;
 
-      const hasHistoryChange = Array.isArray(entry.history) && entry.history.some(h => h.source !== "Foto-Import");
-      el.className = `day-cell st-${entry.status} ${isToday ? "today" : ""} ${isSwap ? "is-swap" : ""}`;
+      el.className = `day-cell st-${entry.status} ${isToday ? "today" : ""} ${selectedKeys.has(key) ? "drag-selected" : ""}`;
+      el.dataset.key = key;
       el.innerHTML = `
         <span class="num">${day}</span>
         <span class="code">${stObj.short}</span>
-        ${isSwap ? `<span class="prev-tag">←${entry.plannedFrom}</span>` : ""}
+        ${isSwap ? `<span class="swap-pill">${entry.plannedFrom}→${stObj.short}</span>` : ""}
       `;
-      el.title = `${key}: ${stObj.label}${isSwap ? ` (geplant: ${entry.plannedFrom})` : ""}${entry.note ? " — " + entry.note : ""}`;
-      el.addEventListener("click", () => {
-        if (!isFocus) {
+
+      if (!isFocus) {
+        el.addEventListener("click", () => {
           focusMonth = m;
-          switchTab("month");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else {
-          openSheet(key);
-        }
-      });
+          switchTab("month", true);
+        });
+      } else {
+        // Long-press / drag range selection
+        let pressTimer = null;
+        el.addEventListener("pointerdown", (ev) => {
+          pressTimer = setTimeout(() => {
+            isDragging = true;
+            dragAnchorKey = key;
+            selectedKeys = new Set([key]);
+            updateBulkUI();
+          }, 260);
+        });
+        el.addEventListener("pointerenter", () => {
+          if (!isDragging || !dragAnchorKey) return;
+          const a = Number(dragAnchorKey.slice(-2));
+          const b = Number(key.slice(-2));
+          const [minD, maxD] = [Math.min(a, b), Math.max(a, b)];
+          selectedKeys = new Set();
+          for (let d = minD; d <= maxD; d++) {
+            selectedKeys.add(dateKey(y, m, d));
+          }
+          updateBulkUI();
+        });
+        const clearTimer = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
+        el.addEventListener("pointerup", () => {
+          clearTimer();
+          if (!isDragging && selectedKeys.size === 0) {
+            openSheet(key);
+          }
+        });
+        el.addEventListener("pointercancel", clearTimer);
+      }
       return el;
     }
 
+    function updateBulkUI() {
+      document.querySelectorAll("#monthGrid .day-cell[data-key]").forEach(cell => {
+        cell.classList.toggle("drag-selected", selectedKeys.has(cell.dataset.key));
+      });
+      if (selectedKeys.size > 0) {
+        bulkBar.classList.remove("hidden");
+        bulkCount.textContent = `${selectedKeys.size} Tage markiert`;
+      } else {
+        bulkBar.classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("pointerup", () => { isDragging = false; });
+
     function renderYear() {
       yearView.innerHTML = "";
+      const now = new Date();
+      const curM = now.getFullYear() === currentYear ? now.getMonth() : -1;
+
       for (let m = 0; m < 12; m++) {
         const card = document.createElement("div");
-        card.className = "month-card";
+        card.className = `month-card ${m === curM ? "current-month" : ""}`;
+        card.dataset.month = String(m);
         const head = document.createElement("div");
         head.className = "month-head";
-        head.innerHTML = `<span>${MONTHS[m]}</span><button class="btn-ghost btn-sm" type="button">Fokus</button>`;
-        head.querySelector("button").addEventListener("click", () => {
-          focusMonth = m;
-          switchTab("month");
-        });
+        head.innerHTML = `<span>${MONTHS[m]}</span><span style="font-size:0.75rem;color:var(--muted);">Öffnen →</span>`;
 
         const dow = document.createElement("div");
         dow.className = "dow-row";
@@ -570,15 +672,21 @@
         for (let d = 1; d <= totalDays; d++) grid.appendChild(createCell(currentYear, m, d));
 
         card.append(head, dow, grid);
-        card.addEventListener("click", (ev) => {
-          if (ev.target.closest("button")) return;
+        card.addEventListener("click", () => {
           focusMonth = m;
-          switchTab("month");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          switchTab("month", true);
         });
         yearView.appendChild(card);
       }
+
+      if (window.innerWidth <= 760 && curM >= 0 && !didAutoScrollYear) {
+        didAutoScrollYear = true;
+        const target = yearView.querySelector(`.month-card[data-month="${curM}"]`);
+        if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+      }
+
       computeStats();
+      renderAuditTable();
     }
 
     function renderMonthFocus() {
@@ -591,27 +699,20 @@
       computeStats();
     }
 
-    function pushNavState(viewName) {
-      history.pushState({ app: "schichtplan", view: viewName, d: navDepth + 1 }, "", location.href);
-      navDepth++;
-    }
-
-    function applyTabUI(mode) {
+    function switchTab(mode, shouldScroll = false) {
       const isYear = mode === "year";
+      selectedKeys.clear();
+      updateBulkUI();
       document.getElementById("tabYear").classList.toggle("active", isYear);
       document.getElementById("tabMonth").classList.toggle("active", !isYear);
       yearView.classList.toggle("hidden", !isYear);
       monthView.classList.toggle("hidden", isYear);
       monthNav.classList.toggle("hidden", isYear);
-      document.getElementById("yearHint").classList.toggle("hidden", !isYear);
-      if (!isYear) renderMonthFocus();
-    }
-
-    function switchTab(mode, fromUser = true) {
-      const wasMonth = !monthView.classList.contains("hidden");
-      applyTabUI(mode);
-      if (fromUser && mode === "month" && !wasMonth) {
-        pushNavState("month");
+      if (!isYear) {
+        renderMonthFocus();
+        if (shouldScroll) {
+          setTimeout(() => monthView.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+        }
       }
     }
 
@@ -621,84 +722,31 @@
       draftStatus = entry.status || "FREI";
       sheetTitle.textContent = `Tag: ${key}`;
       plannedSelect.value = entry.plannedFrom || "";
-      let defaultNote = entry.note || "";
-      if (!defaultNote && draftStatus === "U_GEN") defaultNote = "genehmigter Urlaub";
-      if (!defaultNote && draftStatus === "U_SPONT") defaultNote = "spontaner Urlaub";
-      noteField.value = defaultNote;
+      noteField.value = entry.note || "";
       sheetStatus.textContent = "";
 
       quickButtons.innerHTML = "";
       for (const st of STATUSES) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `quick-btn st-${st.id} ${st.id === draftStatus ? "active" : ""}`;
+        b.className = `quick-btn ${st.id === draftStatus ? "active" : ""}`;
         b.textContent = st.label;
         b.addEventListener("click", () => {
           draftStatus = st.id;
           quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
           b.classList.add("active");
-          const cur = noteField.value.trim();
-          if (st.id === "U_GEN" && (!cur || cur === "spontaner Urlaub")) {
-            noteField.value = "genehmigter Urlaub";
-          } else if (st.id === "U_SPONT" && (!cur || cur === "genehmigter Urlaub")) {
-            noteField.value = "spontaner Urlaub";
-          }
         });
         quickButtons.appendChild(b);
       }
-
-      renderHistory(entry.history || []);
-      const wasHidden = sheetBackdrop.classList.contains("hidden");
       sheetBackdrop.classList.remove("hidden");
-      if (wasHidden) {
-        pushNavState("sheet");
-      }
     }
 
-    function closeSheet(fromPopState = false) {
-      const wasOpen = !sheetBackdrop.classList.contains("hidden");
-      sheetBackdrop.classList.add("hidden");
-      if (wasOpen && !fromPopState && navDepth > 0) {
-        navDepth--;
-        ignoreNextPop = true;
-        history.back();
-      }
-    }
-
-    window.addEventListener("popstate", () => {
-      if (ignoreNextPop) {
-        ignoreNextPop = false;
-        return;
-      }
-      if (navDepth > 0) navDepth--;
-      if (!sheetBackdrop.classList.contains("hidden")) {
-        closeSheet(true);
-        return;
-      }
-      if (!monthView.classList.contains("hidden")) {
-        switchTab("year", false);
-        return;
-      }
-    });
-
-    function renderHistory(hist) {
-      if (!hist.length) {
-        historyList.innerHTML = `<div class="hist-item"><span class="hist-meta">Noch keine Änderungen protokolliert.</span></div>`;
-        return;
-      }
-      historyList.innerHTML = [...hist].reverse().map(h => `
-        <div class="hist-item">
-          <div><strong>${h.summary}</strong></div>
-          <div class="hist-meta">${new Date(h.at).toLocaleString("de-DE")} · ${h.source || "Web"}</div>
-        </div>
-      `).join("");
-    }
+    function closeSheet() { sheetBackdrop.classList.add("hidden"); }
 
     async function loadYearData() {
       const user = auth.currentUser;
       if (!user) return;
       syncStatus.textContent = `Lade ${currentYear}...`;
-      syncStatus.className = "status";
       try {
         const snap = await getDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)));
         yearData = snap.exists() ? { days: snap.data().days || {} } : { days: {} };
@@ -733,8 +781,8 @@
 
       const parts = [];
       if (prev.status !== draftStatus) parts.push(`${prev.status} → ${draftStatus}`);
-      if ((prev.plannedFrom || "") !== nextPlanned) parts.push(`Geplant: ${nextPlanned || "–"}`);
-      if ((prev.note || "") !== nextNote) parts.push(`Notiz: ${nextNote || "–"}`);
+      if ((prev.plannedFrom || "") !== nextPlanned) parts.push(`statt ${nextPlanned || "–"}`);
+      if ((prev.note || "") !== nextNote) parts.push(nextNote || "Notiz gelöscht");
 
       if (parts.length) {
         history.push({
@@ -744,64 +792,58 @@
         });
       }
 
-      yearData.days[activeDateKey] = {
-        status: draftStatus,
-        plannedFrom: nextPlanned,
-        note: nextNote,
-        history
-      };
+      yearData.days[activeDateKey] = { status: draftStatus, plannedFrom: nextPlanned, note: nextNote, history };
+      await persistYearData("Tag gespeichert");
+      closeSheet();
+      renderYear();
+      switchTab("month", true);
+    });
 
-      try {
-        sheetStatus.textContent = "Speichere...";
-        await persistYearData("Tag gespeichert");
-        sheetStatus.textContent = "Gespeichert";
-        sheetStatus.className = "status ok";
-        renderHistory(history);
-        renderYear();
-        if (!monthView.classList.contains("hidden")) renderMonthFocus();
-      } catch (e) {
-        sheetStatus.textContent = "Fehler: " + e.message;
-        sheetStatus.className = "status err";
+    document.getElementById("bulkApplyBtn").addEventListener("click", async () => {
+      const st = document.getElementById("bulkStatusSelect").value;
+      const src = /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop";
+      for (const k of selectedKeys) {
+        const prev = getDayEntry(k);
+        const hist = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (prev.status !== st) {
+          hist.push({ at: new Date().toISOString(), source: src, summary: `${prev.status} → ${st} (Mehrfach)` });
+        }
+        yearData.days[k] = { ...prev, status: st, history: hist };
       }
+      await persistYearData(`${selectedKeys.size} Tage geändert`);
+      selectedKeys.clear();
+      updateBulkUI();
+      renderYear();
+      renderMonthFocus();
+    });
+
+    document.getElementById("bulkCancelBtn").addEventListener("click", () => {
+      selectedKeys.clear();
+      updateBulkUI();
     });
 
     document.getElementById("undoBtn").addEventListener("click", async () => {
       if (!activeDateKey) return;
       const prev = getDayEntry(activeDateKey);
       const history = Array.isArray(prev.history) ? [...prev.history] : [];
-      if (!history.length) {
-        sheetStatus.textContent = "Kein vorheriger Stand vorhanden.";
-        return;
-      }
+      if (!history.length) return;
       const last = history.pop();
       const match = last.summary.match(/^([A-Z_]+)\s*→\s*([A-Z_]+)/);
       const revertStatus = match ? match[1] : prev.status;
       yearData.days[activeDateKey] = { ...prev, status: revertStatus, history };
-      try {
-        await persistYearData("Rückgängig gespeichert");
-        openSheet(activeDateKey);
-        renderYear();
-        if (!monthView.classList.contains("hidden")) renderMonthFocus();
-      } catch (e) {
-        sheetStatus.textContent = "Fehler: " + e.message;
-      }
+      await persistYearData("Rückgängig");
+      closeSheet();
+      renderYear();
+      switchTab("month", true);
     });
 
-    document.getElementById("closeSheetBtn").addEventListener("click", () => closeSheet());
-    sheetBackdrop.addEventListener("click", (e) => {
-      if (e.target === sheetBackdrop) closeSheet();
-    });
+    document.getElementById("closeSheetBtn").addEventListener("click", closeSheet);
+    sheetBackdrop.addEventListener("click", (e) => { if (e.target === sheetBackdrop) closeSheet(); });
 
-    document.getElementById("tabYear").addEventListener("click", () => switchTab("year"));
-    document.getElementById("tabMonth").addEventListener("click", () => switchTab("month"));
-    document.getElementById("prevMonthBtn").addEventListener("click", () => {
-      focusMonth = (focusMonth + 11) % 12;
-      renderMonthFocus();
-    });
-    document.getElementById("nextMonthBtn").addEventListener("click", () => {
-      focusMonth = (focusMonth + 1) % 12;
-      renderMonthFocus();
-    });
+    document.getElementById("tabYear").addEventListener("click", () => switchTab("year", false));
+    document.getElementById("tabMonth").addEventListener("click", () => switchTab("month", true));
+    document.getElementById("prevMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 11) % 12; renderMonthFocus(); });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; renderMonthFocus(); });
 
     const quotaInput = document.getElementById("vacationQuotaInput");
     quotaInput.value = String(getVacationQuota());
@@ -815,14 +857,15 @@
     yearSelect.addEventListener("change", () => {
       currentYear = Number(yearSelect.value);
       yearBadge.textContent = String(currentYear);
+      didAutoScrollYear = false;
       quotaInput.value = String(getVacationQuota());
       loadYearData();
     });
 
     document.getElementById("seed2026Btn").addEventListener("click", async () => {
       if (currentYear !== 2026) return;
-      yearData = { days: { ...yearData.days, ...EMBEDDED_2026_DAYS } };
-      await persistYearData("2026-Foto geladen");
+      yearData = { days: { ...EMBEDDED_2026_DAYS } };
+      await persistYearData("2026-Foto komplett neu geladen");
       renderYear();
       if (!monthView.classList.contains("hidden")) renderMonthFocus();
     });
@@ -842,16 +885,12 @@
     importFile.addEventListener("change", async () => {
       const file = importFile.files?.[0];
       if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        if (!parsed.days || typeof parsed.days !== "object") throw new Error("Ungültiges Backup-Format");
+      const parsed = JSON.parse(await file.text());
+      if (parsed.days) {
         yearData = { days: { ...yearData.days, ...parsed.days } };
         await persistYearData("Backup importiert");
         renderYear();
         if (!monthView.classList.contains("hidden")) renderMonthFocus();
-      } catch (e) {
-        syncStatus.textContent = "Import-Fehler: " + e.message;
-        syncStatus.className = "status err";
       }
       importFile.value = "";
     });
@@ -870,21 +909,11 @@
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 
     onAuthStateChanged(auth, (user) => {
-      const userBadge = document.getElementById("userBadge");
       if (user) {
-        const displayName = user.displayName || (user.email ? user.email.split("@")[0] : "");
-        userBadge.textContent = displayName.toLowerCase().includes("uka") || displayName.toLowerCase().includes("muhamet")
-          ? "Muhamet Uka"
-          : (displayName || "Muhamet Uka");
-        userBadge.classList.remove("hidden");
         authCard.classList.add("hidden");
         appCard.classList.remove("hidden");
-        if (!history.state || !history.state.app) {
-          history.replaceState({ app: "schichtplan", view: "year", d: 0 }, "", location.href);
-        }
         loadYearData();
       } else {
-        userBadge.classList.add("hidden");
         appCard.classList.add("hidden");
         authCard.classList.remove("hidden");
       }
