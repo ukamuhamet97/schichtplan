@@ -125,16 +125,52 @@
     .quota-bar label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
     .quota-bar input { width: 68px; margin-top: 0; padding: 4px 7px; font-size: 0.88rem; text-align: center; }
 
+    .stats-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-group {
+      background: rgba(14, 18, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 0;
+    }
+    .stat-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .stat-group.grp-shifts .stat-group-title { color: #cbd5e1; }
+    .stat-group.grp-vacation { border-color: rgba(244, 114, 182, 0.35); }
+    .stat-group.grp-vacation .stat-group-title { color: #f472b6; }
+    .stat-group.grp-other { border-color: rgba(245, 158, 11, 0.3); }
+    .stat-group.grp-other .stat-group-title { color: var(--gold); }
+
     .stats {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .stat-group.grp-vacation .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat-group.grp-other .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .stat {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 7px 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      min-height: 34px; min-width: 0;
     }
-    .stat .k { font-size: 0.68rem; color: var(--muted); white-space: nowrap; letter-spacing: 0.01em; }
-    .stat .v { font-size: 1.12rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat .k { font-size: 0.78rem; color: var(--muted); font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; }
+    .stat .v { font-size: 0.98rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
     .stat.accent-gold .v { color: var(--gold); }
     .stat.accent-pink .v { color: #f472b6; }
     .stat.accent-red .v { color: #fca5a5; }
@@ -160,9 +196,14 @@
 
     /* Year grid */
     .year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 860px) {
+      .stats-groups { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 760px) {
       .year-grid { grid-template-columns: minmax(0, 1fr); }
-      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .stats,
+      .stat-group.grp-vacation .stats,
+      .stat-group.grp-other .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
     }
 
     .month-card {
@@ -458,11 +499,11 @@
           <span class="sub">13 aus Vorjahr + 30 regulär = 43</span>
         </div>
 
-        <div id="statsRow" class="stats"></div>
+        <div id="statsRow" class="stats-groups"></div>
         <div id="syncStatus" class="status">Bereit</div>
       </div>
 
-      <div id="calendarCard" class="card month-focus-card"><div id="monthStatsRow" class="stats hidden" style="margin-top:0;margin-bottom:10px;"></div>
+      <div id="calendarCard" class="card month-focus-card"><div id="monthStatsRow" class="stats-groups hidden" style="margin-top:0;margin-bottom:10px;"></div>
         <div class="nav-row">
           <div class="tabs">
             <button id="tabYear" class="tab active" type="button">Jahresansicht</button>
@@ -720,35 +761,56 @@
       }
 
       const usedVacation = counts.U_GEN + counts.U_SPONT;
+      const quotaTotal = getVacationQuota();
+      const remainingVacation = quotaTotal - usedVacation;
       const items = monthFilter === null
         ? [
-            ["Früh", counts.F],
-            ["Spät", counts.S],
-            ["Nacht", counts.N],
-            ["Urlaub ges.", usedVacation],
-            ["Rest", getVacationQuota() - usedVacation],
-            ["Offen U", counts.UPCOMING_U],
-            ["Krank", counts.K],
-            ["Tausch", counts.SWAP]
+            ["Frühschicht", counts.F],
+            ["Spätschicht", counts.S],
+            ["Nachtschicht", counts.N],
+            ["Urlaub gesamt", quotaTotal],
+            ["Beanspruchte Urlaubstage", usedVacation],
+            ["Verbleibende Urlaubstage", remainingVacation],
+            ["Offener Urlaub", counts.UPCOMING_U],
+            ["Krankheit", counts.K],
+            ["Schichttausch", counts.SWAP]
           ]
         : [
-            ["Früh", counts.F],
-            ["Spät", counts.S],
-            ["Nacht", counts.N],
-            ["Urlaub", usedVacation],
-            ["Krank", counts.K],
-            ["Tausch", counts.SWAP],
-            ["Offen U", counts.UPCOMING_U]
+            ["Frühschicht", counts.F],
+            ["Spätschicht", counts.S],
+            ["Nachtschicht", counts.N],
+            ["Beanspruchte Urlaubstage", usedVacation],
+            ["Offener Urlaub", counts.UPCOMING_U],
+            ["Krankheit", counts.K],
+            ["Schichttausch", counts.SWAP]
           ];
 
-      const htmlStats = items
-        .map(([label, val]) => {
-          const cls = (label === "Rest" || label === "Tausch") ? "accent-gold"
-            : (label.startsWith("Urlaub") || label === "Offen U") ? "accent-pink"
-            : (label === "Krank") ? "accent-red" : "";
-          return `<div class="stat ${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
-        })
-        .join("");
+      const renderTile = ([label, val]) => {
+        const cls = (label === "Verbleibende Urlaubstage" || label === "Schichttausch") ? "accent-gold"
+          : (label.includes("Urlaub")) ? "accent-pink"
+          : (label === "Krankheit") ? "accent-red" : "";
+        return `<div class="stat ${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
+      };
+
+      const shiftItems = items.slice(0, 3);
+      const vacationItems = monthFilter === null ? items.slice(3, 7) : [items[3], items[4]];
+      const otherItems = monthFilter === null ? items.slice(7, 9) : [items[5], items[6]];
+
+      const htmlStats = `
+        <div class="stat-group grp-shifts">
+          <div class="stat-group-title">Schichten</div>
+          <div class="stats">${shiftItems.map(renderTile).join("")}</div>
+        </div>
+        <div class="stat-group grp-vacation">
+          <div class="stat-group-title">Urlaub</div>
+          <div class="stats">${vacationItems.map(renderTile).join("")}</div>
+        </div>
+        <div class="stat-group grp-other">
+          <div class="stat-group-title">Sonstiges</div>
+          <div class="stats">${otherItems.map(renderTile).join("")}</div>
+        </div>
+      `;
+
       statsRow.innerHTML = htmlStats;
       const monthStatsRow = document.getElementById("monthStatsRow");
       if (monthStatsRow) {
