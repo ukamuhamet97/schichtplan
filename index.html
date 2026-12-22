@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v19)</title>
+  <title>Schichtplan — Muhamet Uka (v20)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -24,13 +24,19 @@
       --frei-bg: #0e121b;
       --frei-fg: #64748b;
 
-      --ug-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.36) 0%, rgba(244, 114, 182, 0.28) 100%);
+      --ug-bg: linear-gradient(135deg, rgba(244, 114, 182, 0.34) 0%, rgba(251, 207, 232, 0.24) 100%);
       --ug-fg: #fdf2f8;
       --ug-border: rgba(244, 114, 182, 0.92);
 
-      --us-bg: linear-gradient(135deg, rgba(219, 39, 119, 0.38) 0%, rgba(251, 113, 133, 0.30) 100%);
+      --us-bg: repeating-linear-gradient(
+        135deg,
+        rgba(219, 39, 119, 0.42) 0px,
+        rgba(219, 39, 119, 0.42) 7px,
+        rgba(244, 114, 182, 0.20) 7px,
+        rgba(244, 114, 182, 0.20) 14px
+      );
       --us-fg: #fff1f2;
-      --us-border: rgba(251, 113, 133, 0.92);
+      --us-border: rgba(236, 72, 153, 0.98);
 
       --k-bg: rgba(127, 29, 29, 0.62);
       --k-fg: #fecaca;
@@ -422,7 +428,17 @@
     }
     .quick-btn.st-F, .quick-btn.st-S, .quick-btn.st-N { background: var(--surface); color: var(--text); border-bottom-color: rgba(148, 163, 184, 0.72); }
     .quick-btn.st-U_GEN { background: var(--surface); color: var(--text); border-bottom-color: #f472b6; }
-    .quick-btn.st-U_SPONT { background: var(--surface); color: var(--text); border-bottom-color: #fb7185; }
+    .quick-btn.st-U_SPONT {
+      background: repeating-linear-gradient(
+        135deg,
+        var(--surface) 0px,
+        var(--surface) 7px,
+        rgba(236, 72, 153, 0.28) 7px,
+        rgba(236, 72, 153, 0.28) 12px
+      );
+      color: #fdf2f8;
+      border-bottom-color: #db2777;
+    }
     .quick-btn.st-K { background: var(--surface); color: var(--text); border-bottom-color: #ef4444; }
     .quick-btn.st-FREI { background: var(--surface); color: #cbd5e1; border-bottom-color: rgba(148, 163, 184, 0.35); }
     .quick-btn.active {
@@ -1003,7 +1019,7 @@
       if (holidayName) el.title = `${holidayName} (Niedersachsen)`;
       el.innerHTML = `
         <span class="num">${day}${isHoliday ? " 🎊" : ""}</span>
-        <span class="code">${stObj.short}</span>
+        <span class="code">${stObj.short}${entry.status === "U_SPONT" ? `<span style="font-size:0.6em;vertical-align:super;margin-left:1px;opacity:0.9;">*</span>` : ""}</span>
         ${entry.swapBadge ? `<span class="swap-pill">${entry.swapBadge}</span>` : (isSwap ? `<span class="swap-pill">${entry.plannedFrom}→${stObj.short}</span>` : "")}
         ${isHoliday && isFocus ? `<span class="swap-pill" style="background:rgba(20,83,45,0.75);color:#dcfce7;">${holidayName}</span>` : ""}
       `;
@@ -1306,7 +1322,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = `quick-btn st-${st.id} ${st.id === draftStatus ? "active" : ""}`;
-          b.textContent = st.label;
+          b.textContent = st.id === "U_SPONT" ? `${st.label} (*)` : st.label;
           b.addEventListener("click", () => {
             draftStatus = st.id;
             quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
