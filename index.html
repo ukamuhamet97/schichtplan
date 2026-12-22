@@ -334,6 +334,39 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
       touch-action: pan-y;
     }
+    .sheet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sheet-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--gold);
+    }
+    .sheet-pill.vac {
+      background: rgba(236, 72, 153, 0.22);
+      border-color: rgba(244, 114, 182, 0.8);
+      color: #fdf2f8;
+    }
+    .sheet-pill.sick {
+      background: rgba(127, 29, 29, 0.55);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fecaca;
+    }
+    .sheet-pill.holiday {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(74, 222, 128, 0.7);
+      color: #dcfce7;
+    }
     .quick-groups { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
     .quick-group {
       background: var(--surface-2);
@@ -591,7 +624,7 @@
         <button id="closeSheetBtn" class="btn-ghost btn-sm" type="button">Schließen</button>
       </div>
 
-      <label>Aktuelle Schicht</label>
+      <div id="sheetMeta" class="sheet-meta"></div>
       <div id="quickButtons" class="quick-groups"></div>
 
       <label for="swapBadgeField">Unterzeile / Wechsel-Badge (optional, z. B. F → S)</label>
@@ -727,6 +760,7 @@
 
     const sheetBackdrop = document.getElementById("sheetBackdrop");
     const sheetTitle = document.getElementById("sheetTitle");
+    const sheetMeta = document.getElementById("sheetMeta");
     const quickButtons = document.getElementById("quickButtons");
     const plannedSelect = document.getElementById("plannedSelect");
     const noteField = document.getElementById("noteField");
@@ -754,6 +788,26 @@
       if (!withDow) return base;
       const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
       return `${DOW_SHORT[dt.getDay()]} ${base}`;
+    }
+
+    const DOW_COMMA = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    function formatShortDateDE(key) {
+      if (!key) return "";
+      const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return key;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${DOW_COMMA[dt.getDay()]}, ${m[3]}.${m[2]}.${m[1].slice(-2)}`;
+    }
+    function areConsecutiveDays(keys) {
+      if (keys.length <= 1) return true;
+      for (let i = 1; i < keys.length; i++) {
+        const [y0, m0, d0] = keys[i - 1].split("-").map(Number);
+        const [y1, m1, d1] = keys[i].split("-").map(Number);
+        const t0 = Date.UTC(y0, m0 - 1, d0);
+        const t1 = Date.UTC(y1, m1 - 1, d1);
+        if (t1 - t0 !== 86400000) return false;
+      }
+      return true;
     }
 
     function getDayEntry(key) {
@@ -1146,15 +1200,41 @@
 
       const allSameStatus = entries.every(e => (e.status || "FREI") === (first.status || "FREI"));
       draftStatus = allSameStatus ? (first.status || "FREI") : "FREI";
+      const currentStatusObj = STATUSES.find(s => s.id === draftStatus) || STATUSES[0];
 
+      const pills = [];
       if (keys.length === 1) {
         const key = keys[0];
-        const deDate = formatDateDE(key);
+        const shortDate = formatShortDateDE(key);
         const hName = (NI_HOLIDAYS[currentYear] && NI_HOLIDAYS[currentYear][key]) || first.holidayName || "";
-        sheetTitle.textContent = hName ? `Tag: ${deDate} · 🎊 ${hName} (NI)` : `Tag: ${deDate}`;
+        sheetTitle.textContent = shortDate;
+        const cls = (first.status === "U_GEN" || first.status === "U_SPONT") ? "sheet-pill vac"
+          : (first.status === "K") ? "sheet-pill sick" : "sheet-pill";
+        pills.push(`<span class="${cls}">${currentStatusObj.label}</span>`);
+        if (hName) pills.push(`<span class="sheet-pill holiday">🎊 ${hName} (NI)</span>`);
       } else {
-        sheetTitle.textContent = `${keys.length} Tage bearbeiten (${formatDateDE(keys[0])} – ${formatDateDE(keys[keys.length - 1])})`;
+        const startShort = formatShortDateDE(keys[0]);
+        const endShort = formatShortDateDE(keys[keys.length - 1]);
+        const sep = "–";
+        sheetTitle.textContent = `${startShort} ${sep} ${endShort}`;
+        pills.push(`<span class="sheet-pill">${keys.length} Tage</span>`);
+
+        const counts = new Map();
+        for (const e of entries) {
+          const st = e.status || "FREI";
+          counts.set(st, (counts.get(st) || 0) + 1);
+        }
+        const order = ["F", "S", "N", "U_GEN", "U_SPONT", "K", "FREI"];
+        for (const stId of order) {
+          const n = counts.get(stId);
+          if (!n) continue;
+          const stObj = STATUSES.find(s => s.id === stId) || STATUSES[0];
+          const cls = (stId === "U_GEN" || stId === "U_SPONT") ? "sheet-pill vac"
+            : (stId === "K") ? "sheet-pill sick" : "sheet-pill";
+          pills.push(`<span class="${cls}">${n}× ${stObj.label}</span>`);
+        }
       }
+      if (sheetMeta) sheetMeta.innerHTML = pills.join("");
 
       const allSamePlanned = entries.every(e => (e.plannedFrom || "") === (first.plannedFrom || ""));
       const allSameNote = entries.every(e => (e.note || "") === (first.note || ""));
