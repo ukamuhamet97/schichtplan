@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v17)</title>
+  <title>Schichtplan — Muhamet Uka (v19)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -279,8 +279,16 @@
       background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px;
       scroll-margin-top: 12px;
     }
-    .focus-grid { gap: 6px !important; }
-    .focus-grid .day-cell { height: 74px; border-radius: 11px; gap: 2px; }
+    .dow-row.focus-grid {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-2);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .focus-grid { gap: 4px !important; }
+    .focus-grid .day-cell { height: 50px; border-radius: 9px; gap: 1px; }
     .focus-grid .num { font-size: 0.78rem; }
     .focus-grid .code { font-size: 1.15rem; }
     .focus-grid .swap-pill { font-size: 0.68rem; }
@@ -1220,47 +1228,49 @@
       draftStatus = allSameStatus ? (first.status || "FREI") : "FREI";
       const currentStatusObj = STATUSES.find(s => s.id === draftStatus) || STATUSES[0];
 
+      function getISOWeek(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dayNum = dt.getUTCDay() || 7;
+        dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+        return Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+      }
+      function fmtDM(key) {
+        const [, m, d] = key.split("-");
+        return `${d}.${m}.`;
+      }
+
       const pills = [];
       if (keys.length === 1) {
         const key = keys[0];
-        const shortDate = formatShortDateDE(key);
+        const kw = getISOWeek(key);
         const hName = (NI_HOLIDAYS[currentYear] && NI_HOLIDAYS[currentYear][key]) || first.holidayName || "";
-        sheetTitle.textContent = shortDate;
-        const cls = (first.status === "U_GEN" || first.status === "U_SPONT") ? "sheet-pill vac"
-          : (first.status === "K") ? "sheet-pill sick" : "sheet-pill";
-        pills.push(`<span class="${cls}">${currentStatusObj.label}</span>`);
-        if (hName) pills.push(`<span class="sheet-pill holiday">🎊 ${hName} (NI)</span>`);
+        sheetTitle.textContent = `${currentStatusObj.label} · KW ${kw}`;
+        pills.push(`<span class="sheet-pill">${formatShortDateDE(key)}</span>`);
+        if (hName) pills.push(`<span class="sheet-pill holiday">🎊 ${hName}</span>`);
       } else {
-        if (areConsecutiveDays(keys)) {
-          const startShort = formatShortDateDE(keys[0]);
-          const endShort = formatShortDateDE(keys[keys.length - 1]);
-          sheetTitle.textContent = `${startShort} – ${endShort}`;
-        } else if (keys.length <= 8) {
-          sheetTitle.textContent = `${keys.length} ausgewählte Tage`;
-          for (const k of keys) {
-            const m = k.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            if (m) pills.push(`<span class="sheet-pill">${m[3]}.${m[2]}.${m[1].slice(-2)}</span>`);
+        // Group consecutive days with the same status into clean lines, e.g. "3 Tage Früh (KW 2: 06.01.–08.01.)"
+        const runs = [];
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const st = entries[i].status || "FREI";
+          const kw = getISOWeek(k);
+          const prev = runs[runs.length - 1];
+          if (prev && prev.st === st && prev.kw === kw) {
+            prev.keys.push(k);
+          } else {
+            runs.push({ st, kw, keys: [k] });
           }
-        } else {
-          const startShort = formatShortDateDE(keys[0]);
-          const endShort = formatShortDateDE(keys[keys.length - 1]);
-          sheetTitle.textContent = `${keys.length} Tage (${startShort} – ${endShort})`;
         }
-        pills.push(`<span class="sheet-pill">${keys.length} Tage</span>`);
-
-        const counts = new Map();
-        for (const e of entries) {
-          const st = e.status || "FREI";
-          counts.set(st, (counts.get(st) || 0) + 1);
-        }
-        const order = ["F", "S", "N", "U_GEN", "U_SPONT", "K", "FREI"];
-        for (const stId of order) {
-          const n = counts.get(stId);
-          if (!n) continue;
-          const stObj = STATUSES.find(s => s.id === stId) || STATUSES[0];
-          const cls = (stId === "U_GEN" || stId === "U_SPONT") ? "sheet-pill vac"
-            : (stId === "K") ? "sheet-pill sick" : "sheet-pill";
-          pills.push(`<span class="${cls}">${n}× ${stObj.label}</span>`);
+        const totalKw = [...new Set(keys.map(getISOWeek))];
+        sheetTitle.textContent = `${keys.length} Tage · KW ${totalKw.join(", ")}`;
+        for (const r of runs) {
+          const stObj = STATUSES.find(s => s.id === r.st) || STATUSES[0];
+          const span = r.keys.length === 1 ? fmtDM(r.keys[0]) : `${fmtDM(r.keys[0])}–${fmtDM(r.keys[r.keys.length - 1])}`;
+          const cls = (r.st === "U_GEN" || r.st === "U_SPONT") ? "sheet-pill vac"
+            : (r.st === "K") ? "sheet-pill sick" : "sheet-pill";
+          pills.push(`<span class="${cls}" style="width:100%;justify-content:space-between;"><span>${r.keys.length} Tage ${stObj.label}</span><span style="opacity:.85;">KW ${r.kw} · ${span}</span></span>`);
         }
       }
       if (sheetMeta) sheetMeta.innerHTML = pills.join("");
