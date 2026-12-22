@@ -675,48 +675,66 @@
       return currentYear === 2026 ? 43 : 30;
     }
 
-    function computeStats() {
+    function computeStats(monthFilter = null) {
       const counts = { F: 0, S: 0, N: 0, U_GEN: 0, U_SPONT: 0, K: 0, SWAP: 0, UPCOMING_U: 0 };
       const now = new Date();
       const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const prefix = monthFilter === null
+        ? `${currentYear}-`
+        : `${currentYear}-${pad(monthFilter + 1)}-`;
 
       for (const [k, entry] of Object.entries(yearData.days || {})) {
-        if (!k.startsWith(String(currentYear) + "-")) continue;
+        if (!k.startsWith(prefix)) continue;
         const st = entry.status || "FREI";
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
         if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) counts.UPCOMING_U++;
       }
 
-      const quota = getVacationQuota();
       const usedVacation = counts.U_GEN + counts.U_SPONT;
-      const rest = quota - usedVacation;
+      const items = monthFilter === null
+        ? [
+            ["Früh", counts.F],
+            ["Spät", counts.S],
+            ["Nacht", counts.N],
+            ["Urlaub ges.", usedVacation],
+            ["Rest", getVacationQuota() - usedVacation],
+            ["Kommend U", counts.UPCOMING_U],
+            ["Krank", counts.K],
+            ["Tausch", counts.SWAP]
+          ]
+        : [
+            ["Früh", counts.F],
+            ["Spät", counts.S],
+            ["Nacht", counts.N],
+            ["Urlaub", usedVacation],
+            ["Krank", counts.K],
+            ["Tausch", counts.SWAP],
+            ["Kommend U", counts.UPCOMING_U]
+          ];
 
-      statsRow.innerHTML = [
-        ["Früh", counts.F],
-        ["Spät", counts.S],
-        ["Nacht", counts.N],
-        ["Urlaub ges.", usedVacation],
-        ["Rest", rest],
-        ["Kommend U", counts.UPCOMING_U],
-        ["Krank", counts.K],
-        ["Tausch", counts.SWAP]
-      ].map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`).join("");
+      statsRow.innerHTML = items
+        .map(([label, val]) => `<div class="stat"><div class="k">${label}</div><div class="v">${val}</div></div>`)
+        .join("");
     }
 
-    function renderAuditTable() {
+    function renderAuditTable(monthFilter = null) {
       const rows = [];
+      const prefix = monthFilter === null
+        ? `${currentYear}-`
+        : `${currentYear}-${pad(monthFilter + 1)}-`;
       for (const [k, entry] of Object.entries(yearData.days || {})) {
-        if (!k.startsWith(String(currentYear) + "-")) continue;
+        if (!k.startsWith(prefix)) continue;
         for (const h of (entry.history || [])) {
           if (h.source === "Foto-Abgleich v24") continue;
           rows.push({ date: k, at: h.at, summary: h.summary, source: h.source || "Web" });
         }
       }
       rows.sort((a, b) => (a.at < b.at ? 1 : -1));
-      auditCount.textContent = `${rows.length} Änderungen`;
+      const scopeLabel = monthFilter === null ? "Gesamtjahr" : MONTHS[monthFilter];
+      auditCount.textContent = `${rows.length} Änderungen (${scopeLabel})`;
       if (!rows.length) {
-        auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Noch keine manuellen Änderungen protokolliert.</td></tr>`;
+        auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Keine manuellen Änderungen in ${scopeLabel}.</td></tr>`;
         return;
       }
       auditTableBody.innerHTML = rows.slice(0, 60).map(r => `
@@ -883,7 +901,8 @@
       const totalDays = new Date(currentYear, focusMonth + 1, 0).getDate();
       for (let i = 0; i < firstDow; i++) monthGrid.appendChild(createCell(currentYear, focusMonth, null, true));
       for (let d = 1; d <= totalDays; d++) monthGrid.appendChild(createCell(currentYear, focusMonth, d, true));
-      computeStats();
+      computeStats(focusMonth);
+      renderAuditTable(focusMonth);
     }
 
     function switchTab(mode, shouldScroll = false) {
@@ -905,7 +924,13 @@
           history.pushState({ schichtplanMonth: true, month: focusMonth }, "");
         } catch (_) {}
         if (shouldScroll) {
-          setTimeout(() => monthView.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      } else {
+        computeStats(null);
+        renderAuditTable(null);
+        if (shouldScroll) {
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
       }
     }
