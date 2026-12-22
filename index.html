@@ -727,7 +727,8 @@
       if (!isFocus) {
         el.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          openSheet(key);
+          focusMonth = m;
+          switchTab("month", true);
         });
       } else {
         // Long-press enters multi-select mode; in multi-select mode, tapping toggles days
@@ -820,6 +821,10 @@
         for (let d = 1; d <= totalDays; d++) grid.appendChild(createCell(currentYear, m, d));
 
         card.append(head, dow, grid);
+        card.addEventListener("click", () => {
+          focusMonth = m;
+          switchTab("month", true);
+        });
         const openMonthBtn = head.querySelector(".open-month-btn");
         if (openMonthBtn) {
           openMonthBtn.addEventListener("click", (ev) => {
@@ -1218,6 +1223,7 @@
           focusMonth = savedM;
           hasOpenedMonthInSession = true;
         }
+        switchTab("year", false);
         loadYearData();
       } else {
         appCard.classList.add("hidden");
