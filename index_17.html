@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Schichtplan — Muhamet Uka (v17)</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #111520;
+      --surface-2: #171c2b;
+      --surface-3: #1e2538;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --border: #273046;
+      --ok: #22c55e;
+      --err: #ef4444;
+
+      /* Arbeitstage leicht abgehoben von Frei/Wochenende */
+      --work-bg: #1b2336;
+      --work-border: rgba(148, 163, 184, 0.28);
+      --frei-bg: #0e121b;
+      --frei-fg: #64748b;
+
+      --ug-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.36) 0%, rgba(244, 114, 182, 0.28) 100%);
+      --ug-fg: #fdf2f8;
+      --ug-border: rgba(244, 114, 182, 0.92);
+
+      --us-bg: linear-gradient(135deg, rgba(219, 39, 119, 0.38) 0%, rgba(251, 113, 133, 0.30) 100%);
+      --us-fg: #fff1f2;
+      --us-border: rgba(251, 113, 133, 0.92);
+
+      --k-bg: rgba(127, 29, 29, 0.62);
+      --k-fg: #fecaca;
+      --k-border: rgba(153, 27, 27, 0.95);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #111624 0%, var(--bg) 320px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 10px 56px;
+    }
+
+    .wrap { max-width: 1140px; margin: 0 auto; overflow-x: clip; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth */
+    .auth-box { max-width: 420px; margin: 36px auto; }
+    h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 0.84rem; margin: 0; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+    input, select, textarea, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+    .pw-wrap { position: relative; display: flex; align-items: center; margin-top: 6px; }
+    .pw-wrap input { margin-top: 0; padding-right: 84px; }
+    .pw-toggle {
+      position: absolute; right: 6px; width: auto; margin-top: 0;
+      padding: 6px 10px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--gold); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    button.btn { background: var(--gold); color: #0f172a; border: none; font-weight: 800; cursor: pointer; }
+    button.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; cursor: pointer; }
+    button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.82rem; }
+
+    /* Header: Name prominent in its own row */
+    .name-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.16), rgba(245,158,11,0.12));
+      border: 1px solid rgba(34,197,94,0.38);
+      margin-bottom: 10px;
+    }
+    .name-banner .user-name {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #dcfce7;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .badge-year {
+      background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.38);
+      padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    /* Clean KPI strip */
+    .quota-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px; padding: 8px 12px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem;
+    }
+    .quota-bar label { margin: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+    .quota-bar input { width: 68px; margin-top: 0; padding: 4px 7px; font-size: 0.88rem; text-align: center; }
+
+    .stats-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-group {
+      background: rgba(14, 18, 27, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 0;
+    }
+    .stat-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .stat-group.grp-shifts .stat-group-title { color: #cbd5e1; }
+    .stat-group.grp-vacation { border-color: rgba(244, 114, 182, 0.35); }
+    .stat-group.grp-vacation .stat-group-title { color: #f472b6; }
+    .stat-group.grp-other { border-color: rgba(245, 158, 11, 0.3); }
+    .stat-group.grp-other .stat-group-title { color: var(--gold); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .stat-group.grp-vacation .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat-group.grp-other .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .stat {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      min-height: 34px; min-width: 0;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); font-weight: 600; letter-spacing: 0.01em; line-height: 1.15; }
+    .stat .v { font-size: 0.98rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .stat.accent-gold .v { color: var(--gold); }
+    .stat.accent-pink .v { color: #f472b6; }
+    .stat.accent-red .v { color: #fca5a5; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 9px; font-size: 0.75rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+
+    /* Navigation */
+    .nav-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .tabs { display: flex; gap: 6px; }
+    .tab {
+      width: auto; margin-top: 0; padding: 8px 14px; border-radius: 11px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-weight: 800; cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #0f172a; border-color: var(--gold); }
+
+    /* Year grid */
+    .year-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 860px) {
+      .stats-groups { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .year-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats,
+      .stat-group.grp-vacation .stats,
+      .stat-group.grp-other .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    }
+
+    .month-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 11px;
+      cursor: pointer; scroll-margin-top: 12px;
+    }
+    .month-card.current-month {
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .month-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      font-weight: 800; font-size: 0.98rem; color: var(--gold);
+    }
+    .dow-row, .days-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center;
+    }
+    .dow { font-size: 0.7rem; color: var(--muted); padding-bottom: 2px; font-weight: 700; }
+
+    .day-cell {
+      position: relative;
+      min-width: 0;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--frei-bg);
+      color: var(--frei-fg);
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-cell.today { outline: 2px solid var(--gold); }
+    .day-cell .num { font-size: 0.66rem; opacity: 0.85; line-height: 1; }
+    .day-cell .code { font-size: 0.9rem; font-weight: 900; line-height: 1.1; }
+    .day-cell .swap-pill {
+      font-size: 0.56rem; font-weight: 800; line-height: 1;
+      padding: 1px 3px; border-radius: 4px;
+      background: rgba(245, 158, 11, 0.22); color: #fde68a;
+    }
+
+    /* Subtle work-day vs free differentiation */
+    .st-FREI { background: var(--frei-bg); color: var(--frei-fg); border-color: rgba(148,163,184,0.14); }
+    .day-cell.holiday { background: rgba(34, 197, 94, 0.28) !important; color: #dcfce7 !important; border-color: rgba(74, 222, 128, 0.92) !important; }
+    .st-F, .st-S, .st-N { background: var(--work-bg); color: #e2e8f0; border-color: var(--work-border); }
+    @keyframes vacationGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.28), inset 0 0 10px rgba(244, 114, 182, 0.16);
+      }
+      50% {
+        box-shadow: 0 0 10px 1px rgba(244, 114, 182, 0.38), inset 0 0 14px rgba(251, 113, 133, 0.22);
+      }
+    }
+    .st-U_GEN, .st-U_SPONT {
+      overflow: hidden;
+      animation: vacationGlow 3.6s ease-in-out infinite;
+    }
+    .st-U_GEN { background: var(--ug-bg); color: var(--ug-fg); border-color: var(--ug-border); border-style: solid; }
+    .st-U_SPONT { background: var(--us-bg); color: var(--us-fg); border-color: var(--us-border); border-style: solid; }
+    .st-K { background: var(--k-bg); color: var(--k-fg); border-color: var(--k-border); }
+
+    .day-cell.drag-selected {
+      outline: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.22) !important;
+    }
+
+    /* Month focus */
+    #monthView {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 15px; padding: 12px;
+      scroll-margin-top: 12px;
+    }
+    .focus-grid { gap: 6px !important; }
+    .focus-grid .day-cell { height: 74px; border-radius: 11px; gap: 2px; }
+    .focus-grid .num { font-size: 0.78rem; }
+    .focus-grid .code { font-size: 1.15rem; }
+    .focus-grid .swap-pill { font-size: 0.68rem; }
+
+    /* Bulk bar during drag-select */
+    .bulk-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    /* Audit table */
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+    table.audit-table {
+      width: 100%; border-collapse: collapse; font-size: 0.82rem;
+    }
+    table.audit-table th, table.audit-table td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
+      white-space: nowrap;
+    }
+    table.audit-table th { color: var(--gold); font-weight: 800; background: var(--surface-2); }
+    table.audit-table td.note-col { white-space: normal; min-width: 130px; }
+    .swap-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .swap-arrow {
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 0.92em;
+      line-height: 1;
+    }
+    .swap-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    /* Sheet */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: flex; align-items: center; justify-content: center; z-index: 50;
+      padding: max(14px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+      overflow-y: auto; overscroll-behavior: contain;
+    }
+    .sheet {
+      width: 100%; max-width: 540px; max-height: calc(100dvh - 28px); overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      touch-action: pan-y; margin: auto;
+    }
+    .sheet-head {
+      display: flex; flex-direction: column; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .sheet-head-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .sheet-title {
+      margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.35;
+      color: var(--text); word-break: break-word;
+    }
+    .sheet-close {
+      width: auto; margin-top: 0; flex-shrink: 0; padding: 7px 12px; font-size: 0.82rem;
+    }
+    .sheet-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 0;
+    }
+    .sheet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #e2e8f0;
+    }
+    .sheet-pill.vac {
+      background: rgba(236, 72, 153, 0.22);
+      border-color: rgba(244, 114, 182, 0.8);
+      color: #fdf2f8;
+    }
+    .sheet-pill.sick {
+      background: rgba(127, 29, 29, 0.55);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fecaca;
+    }
+    .sheet-pill.holiday {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(74, 222, 128, 0.7);
+      color: #dcfce7;
+    }
+    .quick-groups { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+    .quick-group {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+    .quick-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .quick-group.grp-shifts .quick-group-title { color: #cbd5e1; }
+    .quick-group.grp-vacation { border-color: rgba(244, 114, 182, 0.35); }
+    .quick-group.grp-vacation .quick-group-title { color: #f472b6; }
+    .quick-group.grp-other { border-color: rgba(245, 158, 11, 0.3); }
+    .quick-group.grp-other .quick-group-title { color: var(--gold); }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
+    .quick-group.grp-vacation .quick-grid,
+    .quick-group.grp-other .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quick-btn {
+      margin-top: 0; padding: 9px 8px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 800; border: 1px solid var(--border);
+      border-bottom-width: 3px;
+      cursor: pointer; background: var(--surface); color: var(--text);
+    }
+    .quick-btn.st-F, .quick-btn.st-S, .quick-btn.st-N { background: var(--surface); color: var(--text); border-bottom-color: rgba(148, 163, 184, 0.72); }
+    .quick-btn.st-U_GEN { background: var(--surface); color: var(--text); border-bottom-color: #f472b6; }
+    .quick-btn.st-U_SPONT { background: var(--surface); color: var(--text); border-bottom-color: #fb7185; }
+    .quick-btn.st-K { background: var(--surface); color: var(--text); border-bottom-color: #ef4444; }
+    .quick-btn.st-FREI { background: var(--surface); color: #cbd5e1; border-bottom-color: rgba(148, 163, 184, 0.35); }
+    .quick-btn.active {
+      background: rgba(245, 158, 11, 0.24) !important;
+      color: #fef3c7 !important;
+      border-color: var(--gold) !important;
+      border-bottom-width: 3px;
+      border-bottom-color: var(--gold) !important;
+      box-shadow: 0 0 0 2px rgba(245,158,11,0.55);
+    }
+    .status { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+
+    /* Animations & Micro-Effects */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes backdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetPop {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    @keyframes holidayGlow {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.35); }
+      50% { box-shadow: inset 0 0 10px rgba(74, 222, 128, 0.25); }
+    }
+
+    .card {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .month-card {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    @media (hover: hover) {
+      .month-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(245, 158, 11, 0.45);
+      }
+    }
+    .day-cell {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .day-cell:not(.empty):active {
+      transform: scale(0.91);
+    }
+    .day-cell.today {
+      animation: pulseGold 2.4s ease-in-out infinite;
+    }
+    .day-cell.holiday {
+      animation: holidayGlow 3.2s ease-in-out infinite;
+    }
+    .day-cell.drag-selected {
+      transform: scale(0.95);
+    }
+    button.btn, button.btn-ghost, .tab, .quick-btn {
+      transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    button.btn:active, button.btn-ghost:active, .tab:active, .quick-btn:active {
+      transform: scale(0.96);
+    }
+    .badge-year {
+      transition: transform 0.2s ease;
+    }
+    .badge-year:hover {
+      transform: scale(1.06);
+    }
+    .backdrop:not(.hidden) {
+      animation: backdropIn 0.2s ease-out both;
+      backdrop-filter: blur(4px);
+    }
+    .backdrop:not(.hidden) .sheet {
+      animation: sheetPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #monthView:not(.hidden) {
+      animation: fadeSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .bulk-bar:not(.hidden) {
+      animation: fadeSlideUp 0.22s ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    body.month-focus-mode #summaryCard,
+    body.month-focus-mode .quota-bar,
+    body.month-focus-mode #statsRow,
+    body.month-focus-mode #syncStatus,
+    body.month-focus-mode .month-focus-card {
+      margin-top: 0;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Login -->
+    <div id="authCard" class="card auth-box">
+      <h1>Schichtplan Login</h1>
+      <p class="sub">Jahresansicht, Schichtwechsel &amp; Verlauf</p>
+      <label for="email">E-Mail</label>
+      <input id="email" type="email" autocomplete="username" placeholder="deine@email.de" />
+      <label for="password">Passwort</label>
+      <div class="pw-wrap">
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <button id="togglePwBtn" class="pw-toggle" type="button">Anzeigen</button>
+      </div>
+      <button id="loginBtn" class="btn" type="button">Einloggen</button>
+      <div id="authStatus" class="status"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appCard" class="hidden">
+      <div id="summaryCard" class="card">
+        <div class="name-banner">
+          <span class="user-name">Muhamet Uka</span>
+          <span id="yearBadge" class="badge-year">2026</span>
+        </div>
+
+        <div class="topbar">
+          <div class="brand">
+            <h1 style="margin:0;">Schichtplan</h1>
+            <button id="quickViewToggleBtn" class="btn-ghost btn-sm" type="button">→ Monatsansicht</button>
+          </div>
+          <div class="actions">
+            <select id="yearSelect" class="btn-sm" style="width:auto;">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <button id="seed2026Btn" class="btn-ghost btn-sm" type="button">2026 Reset</button>
+            <button id="exportBtn" class="btn-ghost btn-sm" type="button">Backup</button>
+            <button id="importBtn" class="btn-ghost btn-sm" type="button">Import</button>
+            <input id="importFile" type="file" accept="application/json" class="hidden" />
+            <button id="logoutBtn" class="btn-ghost btn-sm" type="button">Logout</button>
+          </div>
+        </div>
+
+        <div class="quota-bar">
+          <label>
+            Gesamturlaub (inkl. Übertrag):
+            <input id="vacationQuotaInput" type="number" min="0" max="90" value="43" />
+          </label>
+          <span class="sub">13 aus Vorjahr + 30 regulär = 43</span>
+        </div>
+
+        <div id="statsRow" class="stats-groups"></div>
+        <div id="syncStatus" class="status">Bereit</div>
+      </div>
+
+      <div id="calendarCard" class="card month-focus-card"><div id="monthStatsRow" class="stats-groups hidden" style="margin-top:0;margin-bottom:10px;"></div>
+        <div class="nav-row">
+          <div class="tabs hidden">
+            <button id="tabYear" class="tab active" type="button">Jahresansicht</button>
+            <button id="tabMonth" class="tab" type="button">Monatsansicht</button>
+          </div>
+          <div id="monthNav" class="actions hidden">
+            <button id="backToYearBtn" class="btn-ghost btn-sm" type="button">Jahr</button>
+            <button id="prevMonthBtn" class="btn-ghost btn-sm" type="button">←</button>
+            <strong id="monthLabel">Dezember 2026</strong>
+            <button id="nextMonthBtn" class="btn-ghost btn-sm" type="button">→</button>
+          </div>
+        </div>
+
+        <div id="yearView" class="year-grid"></div>
+
+        <div id="monthView" class="hidden">
+          <div class="dow-row focus-grid" style="margin-bottom:6px;">
+            <div class="dow">Mo</div><div class="dow">Di</div><div class="dow">Mi</div>
+            <div class="dow">Do</div><div class="dow">Fr</div><div class="dow">Sa</div><div class="dow">So</div>
+          </div>
+          <div id="monthGrid" class="days-grid focus-grid"></div>
+          <div class="sub" style="margin-top:8px;">Tipp: Tag gedrückt halten für Mehrfachauswahl, dann weitere Tage einfach antippen.</div>
+
+          <div id="bulkBar" class="bulk-bar hidden">
+            <strong id="bulkCount">0 Tage markiert</strong>
+            <div style="display:flex;gap:8px;margin-left:auto;">
+              <button id="bulkEditBtn" class="btn btn-sm" type="button">Bearbeiten</button>
+              <button id="bulkCancelBtn" class="btn-ghost btn-sm" type="button">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separate Audit Table -->
+      <div id="auditCard" class="card audit-card">
+        <div class="topbar">
+          <h2 style="margin:0;font-size:1.05rem;color:var(--gold);">Änderungsverlauf (Tabelle)</h2>
+          <span id="auditCount" class="sub">0 Einträge</span>
+        </div>
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Wann geändert</th>
+                <th>Änderung</th>
+                <th>Quelle</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Editor Sheet -->
+  <div id="sheetBackdrop" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-head-top">
+          <h2 id="sheetTitle" class="sheet-title">Tag</h2>
+          <button id="closeSheetBtn" class="btn-ghost sheet-close" type="button">Schließen</button>
+        </div>
+        <div id="sheetMeta" class="sheet-meta"></div>
+      </div>
+      <div id="quickButtons" class="quick-groups"></div>
+
+      <label for="swapBadgeField">Unterzeile / Wechsel-Badge (optional, z. B. F → S)</label>
+      <input id="swapBadgeField" type="text" placeholder="leer = automatisch (statt → Status)" />
+      <label for="plannedSelect">Eigentlich geplant war (bei Tausch)</label>
+      <select id="plannedSelect">
+        <option value="">— Kein Tausch —</option>
+        <option value="F">F (Früh)</option>
+        <option value="S">S (Spät)</option>
+        <option value="N">N (Nacht)</option>
+        <option value="FREI">– (Frei)</option>
+      </select>
+
+      <label for="noteField">Notiz</label>
+      <input id="noteField" type="text" placeholder="z. B. getauscht mit Kollege" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+        <button id="undoBtn" class="btn-ghost" type="button">Rückgängig</button>
+        <button id="saveDayBtn" class="btn" type="button">Speichern</button>
+      </div>
+      <div id="sheetStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+      setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBP8Izr4dfMZf8reUTT-U1vPDDhc1MyG0M",
+      authDomain: "schichtplan-uka.firebaseapp.com",
+      projectId: "schichtplan-uka",
+      storageBucket: "schichtplan-uka.firebasestorage.app",
+      messagingSenderId: "341969211783",
+      appId: "1:341969211783:web:33209c9ab672569bd44322",
+      measurementId: "G-FWED1FL3D2"
+    };
+
+    const STATUSES = [
+      { id: "FREI", label: "Frei", short: "–" },
+      { id: "F", label: "Früh", short: "F" },
+      { id: "S", label: "Spät", short: "S" },
+      { id: "N", label: "Nacht", short: "N" },
+      { id: "U_GEN", label: "Urlaub", short: "U" },
+      { id: "U_SPONT", label: "U spont.", short: "U" },
+      { id: "K", label: "Krank", short: "K" }
+    ];
+
+    const NI_HOLIDAYS = {
+  2026: {
+    "2026-01-01": "Neujahr",
+    "2026-04-03": "Karfreitag",
+    "2026-04-06": "Ostermontag",
+    "2026-05-01": "Tag der Arbeit",
+    "2026-05-14": "Christi Himmelfahrt",
+    "2026-05-25": "Pfingstmontag",
+    "2026-10-03": "Tag der Deutschen Einheit",
+    "2026-10-31": "Reformationstag",
+    "2026-12-25": "1. Weihnachtstag",
+    "2026-12-26": "2. Weihnachtstag"
+  },
+  2027: {
+    "2027-01-01": "Neujahr",
+    "2027-03-26": "Karfreitag",
+    "2027-03-29": "Ostermontag",
+    "2027-05-01": "Tag der Arbeit",
+    "2027-05-06": "Christi Himmelfahrt",
+    "2027-05-17": "Pfingstmontag",
+    "2027-10-03": "Tag der Deutschen Einheit",
+    "2027-10-31": "Reformationstag",
+    "2027-12-25": "1. Weihnachtstag",
+    "2027-12-26": "2. Weihnachtstag"
+  }
+};
+    const MONTHS = [
+      "Januar", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+
+    const EMBEDDED_2026_DAYS = {"2026-01-01":{"status":"FREI","plannedFrom":"","note":"Neujahr (eigentlich F)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Neujahr) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Neujahr → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"F → FREI (Feiertag ohne Schicht)"}],"holidayName":"Neujahr","isHoliday":true,"swapBadge":""},"2026-01-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-03":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-01-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-01-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-01-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-01-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-02-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-02-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-02-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-02-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-26":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-02-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-10":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-11":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-12":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-03-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-03-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-20":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-03-23":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-24":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-27":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-03-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-03-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-03-31":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-03":{"status":"FREI","plannedFrom":"","note":"Karfreitag (eigentlich S)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Karfreitag) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Karfreitag → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"S → FREI (Feiertag ohne Schicht)"}],"holidayName":"Karfreitag","isHoliday":true,"swapBadge":""},"2026-04-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-06":{"status":"FREI","plannedFrom":"","note":"Ostermontag (eigentlich S)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Ostermontag) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Ostermontag → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"S → FREI (Feiertag ohne Schicht)"}],"holidayName":"Ostermontag","isHoliday":true,"swapBadge":""},"2026-04-07":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-13":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-04-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-20":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-21":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-04-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-04-27":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-28":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-04-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-01":{"status":"FREI","plannedFrom":"","note":"Tag der Arbeit (eigentlich F)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Tag der Arbeit) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Tag der Arbeit → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"F → FREI (Feiertag ohne Schicht)"}],"holidayName":"Tag der Arbeit","isHoliday":true,"swapBadge":""},"2026-05-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-04":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-13":{"status":"U_SPONT","plannedFrom":"F","note":"F / U","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"},{"at":"2026-12-22T08:22:00.000Z","source":"Foto-Abgleich v24","summary":"F → U_SPONT (F / U)"}]},"2026-05-14":{"status":"FREI","plannedFrom":"","note":"Christi Himmelfahrt (eigentlich F)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Christi Himmelfahrt) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Christi Himmelfahrt → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"F → FREI (Feiertag ohne Schicht)"}],"holidayName":"Christi Himmelfahrt","isHoliday":true,"swapBadge":""},"2026-05-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-05-16":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-17":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-19":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-05-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-25":{"status":"FREI","plannedFrom":"","note":"Pfingstmontag (eigentlich F)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Pfingstmontag) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"Pfingstmontag → F🎊 (grün)"},{"at":"2026-12-22T18:50:00.000Z","source":"Feiertags-Regel","summary":"F → FREI (Feiertag ohne Schicht)"}],"holidayName":"Pfingstmontag","isHoliday":true,"swapBadge":""},"2026-05-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-05-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-05-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-05-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-01":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-02":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-06":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-08":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-09":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-14":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-15":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-06-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-22":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-23":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-06-25":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-06-26":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-06-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-06-29":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-06-30":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-05":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-13":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-07-18":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-20":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-07-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-07-26":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-07-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-03":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-04":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-08":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-09":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-10":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-11":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-13":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-08-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-08-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-16":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-17":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-18":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-19":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-08-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-24":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-25":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-08-29":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-30":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-08-31":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-01":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-14":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-15":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-16":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-09-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-20":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-21":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-22":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-23":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-24":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-25":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-09-26":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-09-27":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-28":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-09-30":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-02":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-03":{"status":"FREI","plannedFrom":"","note":"Tag der Deutschen Einheit","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Tag der Deutschen Einheit) → f (grün)"}],"holidayName":"Tag der Deutschen Einheit","isHoliday":true,"swapBadge":""},"2026-10-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-05":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-06":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-07":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-08":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-09":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-10":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-12":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-10-13":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-14":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-15":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-16":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-17":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-18":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-19":{"status":"U_GEN","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_GEN"}]},"2026-10-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-10-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-25":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-10-26":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-27":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-10-31":{"status":"FREI","plannedFrom":"","note":"Reformationstag","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (Reformationstag) → f (grün)"}],"holidayName":"Reformationstag","isHoliday":true,"swapBadge":""},"2026-11-01":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-02":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-03":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-04":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-05":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-06":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-11-07":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-11":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-12":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-14":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-15":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-16":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-17":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-18":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-19":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-11-20":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-21":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-22":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-23":{"status":"S","plannedFrom":"F","note":"Wechsel: F → S","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S (statt F)"}]},"2026-11-24":{"status":"K","plannedFrom":"","note":"Wechsel: F → S, dann krank (K)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"K (statt F)"},{"at":"2026-12-22T08:43:00.000Z","source":"Korrektur Screenshot","summary":"Geplant S (Wechsel F→S), aktuell K (S→K)"},{"at":"2026-12-22T09:03:00.000Z","source":"Korrektur","summary":"Badge: S→K (statt F→K)"}],"swapBadge":"F → S"},"2026-11-25":{"status":"K","plannedFrom":"","note":"Wechsel: F → S, dann krank (K)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"K (statt F)"},{"at":"2026-12-22T08:43:00.000Z","source":"Korrektur Screenshot","summary":"Geplant S (Wechsel F→S), aktuell K (S→K)"},{"at":"2026-12-22T09:03:00.000Z","source":"Korrektur","summary":"Badge: S→K (statt F→K)"}],"swapBadge":"F → S"},"2026-11-26":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT (statt K)"}]},"2026-11-27":{"status":"U_SPONT","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT"}]},"2026-11-28":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-11-29":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-11-30":{"status":"U_SPONT","plannedFrom":"","note":"Wechsel: N → U","swapBadge":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"U_SPONT (statt N)"},{"at":"2026-12-22T09:22:00.000Z","source":"Korrektur 30.11.","summary":"N→U Badge entfernt"}]},"2026-12-01":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-02":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-03":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-04":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-05":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-06":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-07":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-08":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-09":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-10":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-11":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-12":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-13":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-14":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-15":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-16":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-17":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-18":{"status":"F","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"F"}]},"2026-12-19":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-20":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-21":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-22":{"status":"N","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"N"}]},"2026-12-23":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-24":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-25":{"status":"FREI","plannedFrom":"","note":"1. Weihnachtstag (Feiertag NI)","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (1. Weihnachtstag) → f (grün)"},{"at":"2026-12-22T08:48:00.000Z","source":"Feiertage NI 2026","summary":"1. Weihnachtstag → F🎊 (grün)"},{"at":"2026-12-22T09:43:00.000Z","source":"Korrektur 25.12.","summary":"N → FREI (1. Weihnachtstag)"}],"holidayName":"1. Weihnachtstag","isHoliday":true,"swapBadge":""},"2026-12-26":{"status":"FREI","plannedFrom":"","note":"2. Weihnachtstag","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"},{"at":"2026-12-22T08:40:00.000Z","source":"Feiertage NI 2026","summary":"Feiertag (2. Weihnachtstag) → f (grün)"}],"holidayName":"2. Weihnachtstag","isHoliday":true,"swapBadge":""},"2026-12-27":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]},"2026-12-28":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-29":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-30":{"status":"S","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"S"}]},"2026-12-31":{"status":"FREI","plannedFrom":"","note":"","history":[{"at":"2026-12-22T08:20:00.000Z","source":"Foto-Abgleich v24","summary":"FREI"}]}};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    await setPersistence(auth, browserLocalPersistence);
+
+    let currentYear = 2026;
+    function getSavedFocusMonth(year) {
+      const raw = localStorage.getItem(`schichtplan_focus_month_${year}`);
+      const num = Number(raw);
+      if (raw !== null && Number.isInteger(num) && num >= 0 && num <= 11) return num;
+      return null;
+    }
+    function saveFocusMonth(year, month) {
+      localStorage.setItem(`schichtplan_focus_month_${year}`, String(month));
+    }
+    const savedInitialMonth = getSavedFocusMonth(currentYear);
+    let focusMonth = savedInitialMonth !== null
+      ? savedInitialMonth
+      : (new Date().getFullYear() === 2026 ? new Date().getMonth() : 11);
+    let hasOpenedMonthInSession = savedInitialMonth !== null;
+    let yearData = { days: {} };
+    let activeDateKey = null;
+    let activeDateKeys = [];
+    let draftStatus = "FREI";
+    let didAutoScrollYear = false;
+
+    // Drag-select state
+    let isDragging = false;
+    let dragAnchorKey = null;
+    let selectedKeys = new Set();
+    let multiSelectMode = false;
+
+    const appCard = document.getElementById("appCard");
+    const authCard = document.getElementById("authCard");
+    const yearSelect = document.getElementById("yearSelect");
+    const yearBadge = document.getElementById("yearBadge");
+    const syncStatus = document.getElementById("syncStatus");
+    const yearView = document.getElementById("yearView");
+    const monthView = document.getElementById("monthView");
+    const monthNav = document.getElementById("monthNav");
+    const monthLabel = document.getElementById("monthLabel");
+    const monthGrid = document.getElementById("monthGrid");
+    const statsRow = document.getElementById("statsRow");
+    const auditTableBody = document.getElementById("auditTableBody");
+    const auditCount = document.getElementById("auditCount");
+
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const sheetTitle = document.getElementById("sheetTitle");
+    const sheetMeta = document.getElementById("sheetMeta");
+    const quickButtons = document.getElementById("quickButtons");
+    const plannedSelect = document.getElementById("plannedSelect");
+    const noteField = document.getElementById("noteField");
+    const swapBadgeField = document.getElementById("swapBadgeField");
+    const sheetStatus = document.getElementById("sheetStatus");
+
+    const bulkBar = document.getElementById("bulkBar");
+    const bulkCount = document.getElementById("bulkCount");
+
+    const pwInput = document.getElementById("password");
+    document.getElementById("togglePwBtn").addEventListener("click", () => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      document.getElementById("togglePwBtn").textContent = hidden ? "Verbergen" : "Anzeigen";
+    });
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+    const DOW_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    function formatDateDE(key, withDow = false) {
+      if (!key) return "";
+      const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return key;
+      const base = `${m[3]}.${m[2]}.${m[1]}`;
+      if (!withDow) return base;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${DOW_SHORT[dt.getDay()]} ${base}`;
+    }
+
+    const DOW_COMMA = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    function formatShortDateDE(key) {
+      if (!key) return "";
+      const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return key;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return `${DOW_COMMA[dt.getDay()]}, ${m[3]}.${m[2]}.${m[1].slice(-2)}`;
+    }
+    function areConsecutiveDays(keys) {
+      if (keys.length <= 1) return true;
+      for (let i = 1; i < keys.length; i++) {
+        const [y0, m0, d0] = keys[i - 1].split("-").map(Number);
+        const [y1, m1, d1] = keys[i].split("-").map(Number);
+        const t0 = Date.UTC(y0, m0 - 1, d0);
+        const t1 = Date.UTC(y1, m1 - 1, d1);
+        if (t1 - t0 !== 86400000) return false;
+      }
+      return true;
+    }
+
+    function getDayEntry(key) {
+      return yearData.days?.[key] || { status: "FREI", plannedFrom: "", note: "", history: [] };
+    }
+
+    function getQuotaKey() { return `schichtplan_quota_${currentYear}`; }
+    function getVacationQuota() {
+      const saved = Number(localStorage.getItem(getQuotaKey()));
+      if (Number.isFinite(saved) && saved > 0) return saved;
+      return currentYear === 2026 ? 43 : 30;
+    }
+
+    function computeStats(monthFilter = null) {
+      const counts = { F: 0, S: 0, N: 0, U_GEN: 0, U_SPONT: 0, K: 0, SWAP: 0, UPCOMING_U: 0 };
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const prefix = monthFilter === null
+        ? `${currentYear}-`
+        : `${currentYear}-${pad(monthFilter + 1)}-`;
+
+      for (const [k, entry] of Object.entries(yearData.days || {})) {
+        if (!k.startsWith(prefix)) continue;
+        const st = entry.status || "FREI";
+        if (counts[st] !== undefined) counts[st]++;
+        if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
+        if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) counts.UPCOMING_U++;
+      }
+
+      const usedVacation = counts.U_GEN + counts.U_SPONT;
+      const quotaTotal = getVacationQuota();
+      const remainingVacation = quotaTotal - usedVacation;
+      const items = monthFilter === null
+        ? [
+            ["Frühschicht", counts.F],
+            ["Spätschicht", counts.S],
+            ["Nachtschicht", counts.N],
+            ["Urlaub gesamt", quotaTotal],
+            ["Beanspruchte Urlaubstage", usedVacation],
+            ["Verbleibende Urlaubstage", remainingVacation],
+            ["Offener Urlaub", counts.UPCOMING_U],
+            ["Krankheit", counts.K],
+            ["Schichttausch", counts.SWAP]
+          ]
+        : [
+            ["Frühschicht", counts.F],
+            ["Spätschicht", counts.S],
+            ["Nachtschicht", counts.N],
+            ["Beanspruchte Urlaubstage", usedVacation],
+            ["Offener Urlaub", counts.UPCOMING_U],
+            ["Krankheit", counts.K],
+            ["Schichttausch", counts.SWAP]
+          ];
+
+      const renderTile = ([label, val]) => {
+        const cls = (label === "Verbleibende Urlaubstage" || label === "Schichttausch") ? "accent-gold"
+          : (label.includes("Urlaub")) ? "accent-pink"
+          : (label === "Krankheit") ? "accent-red" : "";
+        return `<div class="stat ${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
+      };
+
+      const shiftItems = items.slice(0, 3);
+      const vacationItems = monthFilter === null ? items.slice(3, 7) : [items[3], items[4]];
+      const otherItems = monthFilter === null ? items.slice(7, 9) : [items[5], items[6]];
+
+      const htmlStats = `
+        <div class="stat-group grp-shifts">
+          <div class="stat-group-title">Schichten</div>
+          <div class="stats">${shiftItems.map(renderTile).join("")}</div>
+        </div>
+        <div class="stat-group grp-vacation">
+          <div class="stat-group-title">Urlaub</div>
+          <div class="stats">${vacationItems.map(renderTile).join("")}</div>
+        </div>
+        <div class="stat-group grp-other">
+          <div class="stat-group-title">Sonstiges</div>
+          <div class="stats">${otherItems.map(renderTile).join("")}</div>
+        </div>
+      `;
+
+      statsRow.innerHTML = htmlStats;
+      const monthStatsRow = document.getElementById("monthStatsRow");
+      if (monthStatsRow) {
+        monthStatsRow.innerHTML = htmlStats;
+        monthStatsRow.classList.toggle("hidden", monthFilter === null);
+      }
+    }
+
+    function renderAuditTable(monthFilter = null) {
+      const rows = [];
+      const prefix = monthFilter === null
+        ? `${currentYear}-`
+        : `${currentYear}-${pad(monthFilter + 1)}-`;
+      for (const [k, entry] of Object.entries(yearData.days || {})) {
+        if (!k.startsWith(prefix)) continue;
+        for (const h of (entry.history || [])) {
+          if (h.source === "Foto-Abgleich v24") continue;
+          rows.push({ date: k, at: h.at, summary: h.summary, source: h.source || "Web" });
+        }
+      }
+      rows.sort((a, b) => (a.at < b.at ? 1 : -1));
+      const scopeLabel = monthFilter === null ? "Gesamtjahr" : MONTHS[monthFilter];
+      auditCount.textContent = `${rows.length} Änderungen (${scopeLabel})`;
+      if (!rows.length && monthFilter !== null) {
+        for (const [k, entry] of Object.entries(yearData.days || {})) {
+          for (const h of (entry.history || [])) {
+            if (h.source === "Foto-Abgleich v24") continue;
+            rows.push({ date: k, at: h.at, summary: h.summary, source: h.source || "Web" });
+          }
+        }
+        rows.sort((a, b) => (a.at < b.at ? 1 : -1));
+        auditCount.textContent = `${rows.length} Änderungen (Gesamtjahr)`;
+      }
+      if (!rows.length) {
+        auditTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Keine manuellen Änderungen in ${scopeLabel}.</td></tr>`;
+        return;
+      }
+      function formatAuditSummary(summary, dateKeyStr) {
+        let s = String(summary || "").replace(/➡️/g, "→").trim();
+        const entry = getDayEntry(dateKeyStr);
+        const curStatus = entry.status || "FREI";
+
+        // Convert "statt X" to "FROM → X"
+        s = s.replace(/\bstatt\s+(FREI|F|S|N|U_GEN|U_SPONT|K|–)(?=\s|$|\()/g, (match, target) => {
+          if (s.includes("→")) return match;
+          const fromCode = entry.plannedFrom && entry.plannedFrom !== target ? entry.plannedFrom : curStatus;
+          return `${fromCode} → ${target}`;
+        });
+
+        // Remove noisy "(Mehrfach)" suffix so the cell stays airy
+        s = s.replace(/\s*\(Mehrfach\)/gi, "").trim();
+
+        const m = s.match(/^([A-Z_–]+)\s*→\s*([A-Z_–]+)(.*)$/);
+        if (m) {
+          const rest = (m[3] || "").trim();
+          return `<span class="swap-inline">${m[1]}<span class="swap-arrow">→</span>${m[2]}</span>${rest ? `<span class="swap-meta">${rest}</span>` : ""}`;
+        }
+        return s.replace(/\s*→\s*/g, `<span class="swap-arrow">→</span>`);
+      }
+
+      auditTableBody.innerHTML = rows.slice(0, 60).map(r => `
+        <tr>
+          <td><strong>${formatDateDE(r.date, true)}</strong></td>
+          <td>${new Date(r.at).toLocaleString("de-DE")}</td>
+          <td class="note-col">${formatAuditSummary(r.summary, r.date)}</td>
+          <td>${r.source}</td>
+        </tr>
+      `).join("");
+    }
+
+    function createCell(y, m, day, isFocus = false) {
+      const el = document.createElement("div");
+      if (!day) {
+        el.className = "day-cell empty";
+        return el;
+      }
+      const key = dateKey(y, m, day);
+      const entry = getDayEntry(key);
+      const holidayName = (NI_HOLIDAYS[y] && NI_HOLIDAYS[y][key]) || entry.holidayName || "";
+      const isHoliday = Boolean(holidayName);
+      const stObj = STATUSES.find(s => s.id === entry.status) || STATUSES[0];
+      const today = new Date();
+      const isToday = today.getFullYear() === y && today.getMonth() === m && today.getDate() === day;
+      const isSwap = entry.plannedFrom && entry.plannedFrom !== entry.status;
+
+      el.className = `day-cell st-${entry.status} ${isHoliday ? "holiday" : ""} ${isToday ? "today" : ""} ${selectedKeys.has(key) ? "drag-selected" : ""}`;
+      el.dataset.key = key;
+      if (holidayName) el.title = `${holidayName} (Niedersachsen)`;
+      el.innerHTML = `
+        <span class="num">${day}${isHoliday ? " 🎊" : ""}</span>
+        <span class="code">${stObj.short}</span>
+        ${entry.swapBadge ? `<span class="swap-pill">${entry.swapBadge}</span>` : (isSwap ? `<span class="swap-pill">${entry.plannedFrom}→${stObj.short}</span>` : "")}
+        ${isHoliday && isFocus ? `<span class="swap-pill" style="background:rgba(20,83,45,0.75);color:#dcfce7;">${holidayName}</span>` : ""}
+      `;
+
+      if (!isFocus) {
+        el.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          focusMonth = m;
+          switchTab("month", true);
+        });
+      } else {
+        // Long-press enters multi-select mode; in multi-select mode, tapping toggles days
+        let pressTimer = null;
+        let startX = 0, startY = 0;
+        let longPressTriggered = false;
+        let moved = false;
+
+        el.addEventListener("pointerdown", (ev) => {
+          if (!sheetBackdrop.classList.contains("hidden")) return;
+          if (ev.pointerType === "mouse" && ev.button !== 0) return;
+          startX = ev.clientX;
+          startY = ev.clientY;
+          longPressTriggered = false;
+          moved = false;
+          pressTimer = setTimeout(() => {
+            if (!moved) {
+              longPressTriggered = true;
+              multiSelectMode = true;
+              selectedKeys.add(key);
+              updateBulkUI();
+              if (navigator.vibrate) navigator.vibrate(25);
+            }
+          }, 420);
+        });
+
+        el.addEventListener("pointermove", (ev) => {
+          if (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10) {
+            moved = true;
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+          }
+        });
+
+        const clearTimer = () => {
+          if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        };
+
+        el.addEventListener("pointerup", () => {
+          clearTimer();
+          if (longPressTriggered || moved) return;
+          if (multiSelectMode) {
+            if (selectedKeys.has(key)) selectedKeys.delete(key);
+            else selectedKeys.add(key);
+            if (selectedKeys.size === 0) multiSelectMode = false;
+            updateBulkUI();
+          } else {
+            openSheet(key);
+          }
+        });
+        el.addEventListener("pointercancel", clearTimer);
+      }
+      return el;
+    }
+
+    function updateBulkUI() {
+      document.querySelectorAll("#monthGrid .day-cell[data-key]").forEach(cell => {
+        cell.classList.toggle("drag-selected", selectedKeys.has(cell.dataset.key));
+      });
+      if (multiSelectMode || selectedKeys.size > 0) {
+        bulkBar.classList.remove("hidden");
+        bulkCount.textContent = `${selectedKeys.size} Tage markiert`;
+      } else {
+        bulkBar.classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("pointerup", () => { isDragging = false; });
+
+    function renderYear() {
+      yearView.innerHTML = "";
+      const now = new Date();
+      const curM = now.getFullYear() === currentYear ? now.getMonth() : -1;
+
+      for (let m = 0; m < 12; m++) {
+        const card = document.createElement("div");
+        card.className = `month-card ${m === curM ? "current-month" : ""}`;
+        card.dataset.month = String(m);
+        const head = document.createElement("div");
+        head.className = "month-head";
+        head.innerHTML = `<span>${MONTHS[m]}</span><button type="button" class="btn-ghost btn-sm open-month-btn" style="padding:3px 8px;font-size:0.74rem;">Monat →</button>`;
+
+        const dow = document.createElement("div");
+        dow.className = "dow-row";
+        dow.innerHTML = ["Mo","Di","Mi","Do","Fr","Sa","So"].map(d => `<div class="dow">${d}</div>`).join("");
+
+        const grid = document.createElement("div");
+        grid.className = "days-grid";
+        const firstDow = (new Date(currentYear, m, 1).getDay() + 6) % 7;
+        const totalDays = new Date(currentYear, m + 1, 0).getDate();
+        for (let i = 0; i < firstDow; i++) grid.appendChild(createCell(currentYear, m, null));
+        for (let d = 1; d <= totalDays; d++) grid.appendChild(createCell(currentYear, m, d));
+
+        card.append(head, dow, grid);
+        card.addEventListener("click", () => {
+          focusMonth = m;
+          switchTab("month", true);
+        });
+        const openMonthBtn = head.querySelector(".open-month-btn");
+        if (openMonthBtn) {
+          openMonthBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            focusMonth = m;
+            switchTab("month", true);
+          });
+        }
+        yearView.appendChild(card);
+      }
+
+      computeStats();
+      renderAuditTable();
+
+      if (!didAutoScrollYear && curM >= 0 && !yearView.classList.contains("hidden")) {
+        didAutoScrollYear = true;
+        requestAnimationFrame(() => {
+          const target = yearView.querySelector(`.month-card[data-month="${curM}"]`);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        });
+      }
+    }
+
+    function renderMonthFocus() {
+      monthLabel.textContent = `${MONTHS[focusMonth]} ${currentYear}`;
+      monthGrid.innerHTML = "";
+      const firstDow = (new Date(currentYear, focusMonth, 1).getDay() + 6) % 7;
+      const totalDays = new Date(currentYear, focusMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) monthGrid.appendChild(createCell(currentYear, focusMonth, null, true));
+      for (let d = 1; d <= totalDays; d++) monthGrid.appendChild(createCell(currentYear, focusMonth, d, true));
+      computeStats(focusMonth);
+      renderAuditTable(focusMonth);
+    }
+
+    function setMonthFocusLayout(isMonthFocus) {
+      document.body.classList.toggle("month-focus-mode", isMonthFocus);
+      const summaryCard = document.getElementById("summaryCard");
+      const auditCard = document.getElementById("auditCard");
+      const topbarActions = appCard.querySelector(".topbar .actions");
+      const quotaBar = appCard.querySelector(".quota-bar");
+      const syncEl = document.getElementById("syncStatus");
+      if (summaryCard) summaryCard.classList.toggle("hidden", isMonthFocus);
+      if (auditCard) auditCard.classList.toggle("hidden", false);
+      if (topbarActions) topbarActions.classList.toggle("hidden", isMonthFocus);
+      if (quotaBar) quotaBar.classList.toggle("hidden", isMonthFocus);
+      if (syncEl) syncEl.classList.toggle("hidden", isMonthFocus);
+    }
+
+    function switchTab(mode, shouldScroll = false) {
+      const isYear = mode === "year";
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
+      document.getElementById("tabYear").classList.toggle("active", isYear);
+      document.getElementById("tabMonth").classList.toggle("active", !isYear);
+      yearView.classList.toggle("hidden", !isYear);
+      monthView.classList.toggle("hidden", isYear);
+      monthNav.classList.toggle("hidden", isYear);
+      setMonthFocusLayout(!isYear);
+      syncQuickViewButton();
+      if (!isYear) {
+        hasOpenedMonthInSession = true;
+        saveFocusMonth(currentYear, focusMonth);
+        renderMonthFocus();
+        try {
+          history.pushState({ schichtplanMonth: true, month: focusMonth }, "");
+        } catch (_) {}
+        requestAnimationFrame(() => {
+          const target = monthView || document.getElementById("calendarCard");
+          if (target) {
+            target.scrollIntoView({ block: "start", behavior: "instant" });
+          }
+        });
+      } else {
+        computeStats(null);
+        renderAuditTable(null);
+        if (shouldScroll) {
+          window.scrollTo(0, 0);
+        }
+      }
+    }
+
+    let sheetPushedHistory = false;
+    let ignoringPopstate = false;
+    let navGuardArmed = false;
+
+    function armNavGuard() {
+      try {
+        if (!history.state || !history.state.schichtplanGuard) {
+          history.replaceState({ schichtplanBase: true }, "");
+          history.pushState({ schichtplanGuard: true }, "");
+        }
+        navGuardArmed = true;
+      } catch (_) {
+        navGuardArmed = false;
+      }
+    }
+
+    function syncQuickViewButton() {
+      const btn = document.getElementById("quickViewToggleBtn");
+      if (!btn) return;
+      const inMonth = !monthView.classList.contains("hidden");
+      btn.textContent = inMonth ? "→ Jahresansicht" : "→ Monatsansicht";
+    }
+
+    function openSheet(keysInput) {
+      const keys = Array.isArray(keysInput) ? [...keysInput].sort() : [keysInput];
+      activeDateKeys = keys;
+      activeDateKey = keys[0] || null;
+      const entries = keys.map(k => getDayEntry(k));
+      const first = entries[0] || { status: "FREI", plannedFrom: "", note: "", swapBadge: "" };
+
+      const allSameStatus = entries.every(e => (e.status || "FREI") === (first.status || "FREI"));
+      draftStatus = allSameStatus ? (first.status || "FREI") : "FREI";
+      const currentStatusObj = STATUSES.find(s => s.id === draftStatus) || STATUSES[0];
+
+      const pills = [];
+      if (keys.length === 1) {
+        const key = keys[0];
+        const shortDate = formatShortDateDE(key);
+        const hName = (NI_HOLIDAYS[currentYear] && NI_HOLIDAYS[currentYear][key]) || first.holidayName || "";
+        sheetTitle.textContent = shortDate;
+        const cls = (first.status === "U_GEN" || first.status === "U_SPONT") ? "sheet-pill vac"
+          : (first.status === "K") ? "sheet-pill sick" : "sheet-pill";
+        pills.push(`<span class="${cls}">${currentStatusObj.label}</span>`);
+        if (hName) pills.push(`<span class="sheet-pill holiday">🎊 ${hName} (NI)</span>`);
+      } else {
+        if (areConsecutiveDays(keys)) {
+          const startShort = formatShortDateDE(keys[0]);
+          const endShort = formatShortDateDE(keys[keys.length - 1]);
+          sheetTitle.textContent = `${startShort} – ${endShort}`;
+        } else if (keys.length <= 8) {
+          sheetTitle.textContent = `${keys.length} ausgewählte Tage`;
+          for (const k of keys) {
+            const m = k.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) pills.push(`<span class="sheet-pill">${m[3]}.${m[2]}.${m[1].slice(-2)}</span>`);
+          }
+        } else {
+          const startShort = formatShortDateDE(keys[0]);
+          const endShort = formatShortDateDE(keys[keys.length - 1]);
+          sheetTitle.textContent = `${keys.length} Tage (${startShort} – ${endShort})`;
+        }
+        pills.push(`<span class="sheet-pill">${keys.length} Tage</span>`);
+
+        const counts = new Map();
+        for (const e of entries) {
+          const st = e.status || "FREI";
+          counts.set(st, (counts.get(st) || 0) + 1);
+        }
+        const order = ["F", "S", "N", "U_GEN", "U_SPONT", "K", "FREI"];
+        for (const stId of order) {
+          const n = counts.get(stId);
+          if (!n) continue;
+          const stObj = STATUSES.find(s => s.id === stId) || STATUSES[0];
+          const cls = (stId === "U_GEN" || stId === "U_SPONT") ? "sheet-pill vac"
+            : (stId === "K") ? "sheet-pill sick" : "sheet-pill";
+          pills.push(`<span class="${cls}">${n}× ${stObj.label}</span>`);
+        }
+      }
+      if (sheetMeta) sheetMeta.innerHTML = pills.join("");
+
+      const allSamePlanned = entries.every(e => (e.plannedFrom || "") === (first.plannedFrom || ""));
+      const allSameNote = entries.every(e => (e.note || "") === (first.note || ""));
+      const allSameBadge = entries.every(e => (e.swapBadge || "") === (first.swapBadge || ""));
+
+      plannedSelect.value = allSamePlanned ? (first.plannedFrom || "") : "";
+      noteField.value = allSameNote ? (first.note || "") : "";
+      noteField.placeholder = keys.length > 1 && !allSameNote ? "Unterschiedlich (leer lassen = unverändert)" : "z. B. getauscht mit Kollege";
+      swapBadgeField.value = allSameBadge ? (first.swapBadge || "") : "";
+      swapBadgeField.placeholder = keys.length > 1 && !allSameBadge ? "Unterschiedlich (leer lassen = unverändert)" : "leer = automatisch (statt → Status)";
+      sheetStatus.textContent = keys.length > 1 ? "Änderungen (inkl. Schichtwechsel & Notiz) gelten für alle markierten Tage." : "";
+
+      quickButtons.innerHTML = "";
+      const groups = [
+        { title: "Schichten", cls: "grp-shifts", ids: ["F", "S", "N"] },
+        { title: "Urlaub", cls: "grp-vacation", ids: ["U_GEN", "U_SPONT"] },
+        { title: "Sonstiges", cls: "grp-other", ids: ["FREI", "K"] }
+      ];
+      for (const grp of groups) {
+        const box = document.createElement("div");
+        box.className = `quick-group ${grp.cls}`;
+        const titleEl = document.createElement("div");
+        titleEl.className = "quick-group-title";
+        titleEl.textContent = grp.title;
+        const gridEl = document.createElement("div");
+        gridEl.className = "quick-grid";
+        for (const id of grp.ids) {
+          const st = STATUSES.find(s => s.id === id);
+          if (!st) continue;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `quick-btn st-${st.id} ${st.id === draftStatus ? "active" : ""}`;
+          b.textContent = st.label;
+          b.addEventListener("click", () => {
+            draftStatus = st.id;
+            quickButtons.querySelectorAll(".quick-btn").forEach(el => el.classList.remove("active"));
+            b.classList.add("active");
+          });
+          gridEl.appendChild(b);
+        }
+        box.append(titleEl, gridEl);
+        quickButtons.appendChild(box);
+      }
+      sheetBackdrop.classList.remove("hidden");
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+      sheetBackdrop.querySelector(".sheet").scrollTop = 0;
+      try {
+        history.pushState({ schichtplanSheet: true }, "");
+        sheetPushedHistory = true;
+      } catch (_) {
+        sheetPushedHistory = false;
+      }
+    }
+
+    function closeSheet(fromPopstate = false) {
+      sheetBackdrop.classList.add("hidden");
+      if (!fromPopstate && sheetPushedHistory) {
+        sheetPushedHistory = false;
+        ignoringPopstate = true;
+        history.back();
+        setTimeout(() => { ignoringPopstate = false; }, 150);
+      } else {
+        sheetPushedHistory = false;
+      }
+    }
+
+    async function loadYearData() {
+      const user = auth.currentUser;
+      if (!user) return;
+      syncStatus.textContent = `Lade ${currentYear}...`;
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)));
+        yearData = snap.exists() ? { days: snap.data().days || {} } : { days: {} };
+        const hMap = NI_HOLIDAYS[currentYear] || {};
+        let changed = false;
+        for (const [hk, hname] of Object.entries(hMap)) {
+          const cur = yearData.days[hk] || { status: "FREI", plannedFrom: "", note: "", history: [] };
+          if (cur.holidayName !== hname || cur.status === "FEIERTAG" || cur.status === "FEIERTAG_WORK" || cur.status !== "FREI" || cur.plannedFrom) {
+            cur.status = "FREI";
+            cur.plannedFrom = "";
+            cur.swapBadge = "";
+            cur.holidayName = hname;
+            cur.isHoliday = true;
+            if (!cur.note || !cur.note.includes(hname)) {
+              cur.note = cur.note ? `${hname} (NI) · ${cur.note}` : `Gesetzlicher Feiertag (Niedersachsen): ${hname}`;
+            }
+            yearData.days[hk] = cur;
+            changed = true;
+          }
+        }
+        if (changed) {
+          await setDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)), {
+            year: currentYear,
+            days: yearData.days,
+            updatedAt: new Date().toISOString()
+          });
+        }
+        syncStatus.textContent = `Synchronisiert (${currentYear})`;
+        syncStatus.className = "status ok";
+      } catch (e) {
+        syncStatus.textContent = "Ladefehler: " + e.message;
+        syncStatus.className = "status err";
+      }
+      renderYear();
+      if (!monthView.classList.contains("hidden")) renderMonthFocus();
+    }
+
+    async function persistYearData(statusMsg = "Gespeichert") {
+      const user = auth.currentUser;
+      if (!user) return;
+      await setDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)), {
+        year: currentYear,
+        days: yearData.days || {},
+        updatedAt: new Date().toISOString()
+      });
+      syncStatus.textContent = `${statusMsg} · ${new Date().toLocaleTimeString("de-DE")}`;
+      syncStatus.className = "status ok";
+    }
+
+    document.getElementById("saveDayBtn").addEventListener("click", async () => {
+      const keys = activeDateKeys.length ? activeDateKeys : (activeDateKey ? [activeDateKey] : []);
+      if (!keys.length) return;
+      const isBulk = keys.length > 1;
+      const nextPlanned = plannedSelect.value;
+      const nextNoteRaw = noteField.value.trim();
+      const nextSwapBadgeRaw = swapBadgeField.value.trim();
+      const src = /Mobi|Android/i.test(navigator.userAgent) ? "Handy" : "Desktop";
+      const nowIso = new Date().toISOString();
+
+      const entries = keys.map(k => getDayEntry(k));
+      const allSameNote = entries.every(e => (e.note || "") === (entries[0].note || ""));
+      const allSameBadge = entries.every(e => (e.swapBadge || "") === (entries[0].swapBadge || ""));
+      const allSamePlanned = entries.every(e => (e.plannedFrom || "") === (entries[0].plannedFrom || ""));
+
+      for (const k of keys) {
+        const prev = getDayEntry(k);
+        const history = Array.isArray(prev.history) ? [...prev.history] : [];
+
+        const plannedToSave = (!isBulk || allSamePlanned || nextPlanned !== "") ? nextPlanned : (prev.plannedFrom || "");
+        const noteToSave = (!isBulk || allSameNote || nextNoteRaw !== "") ? nextNoteRaw : (prev.note || "");
+        const badgeToSave = (!isBulk || allSameBadge || nextSwapBadgeRaw !== "") ? nextSwapBadgeRaw : (prev.swapBadge || "");
+
+        const parts = [];
+        if (prev.status !== draftStatus) {
+          parts.push(`${prev.status} → ${draftStatus}`);
+        } else if ((prev.plannedFrom || "") !== plannedToSave && plannedToSave) {
+          parts.push(`${prev.status} → ${plannedToSave}`);
+        }
+        if ((prev.swapBadge || "") !== badgeToSave && badgeToSave) parts.push(`Badge: ${badgeToSave}`);
+        if ((prev.note || "") !== noteToSave) parts.push(noteToSave || "Notiz gelöscht");
+
+        if (parts.length) {
+          history.push({
+            at: nowIso,
+            source: src,
+            summary: isBulk ? `${parts.join(" · ")} (Mehrfach)` : parts.join(" · ")
+          });
+        }
+
+        yearData.days[k] = {
+          ...prev,
+          status: draftStatus,
+          plannedFrom: plannedToSave,
+          note: noteToSave,
+          swapBadge: badgeToSave,
+          history
+        };
+      }
+
+      await persistYearData(isBulk ? `${keys.length} Tage gespeichert` : "Tag gespeichert");
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
+      closeSheet();
+      renderYear();
+      switchTab("month", true);
+    });
+
+    document.getElementById("bulkEditBtn").addEventListener("click", () => {
+      if (!selectedKeys.size) return;
+      openSheet(Array.from(selectedKeys));
+    });
+
+    document.getElementById("bulkCancelBtn").addEventListener("click", () => {
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", async () => {
+      const keys = activeDateKeys.length ? activeDateKeys : (activeDateKey ? [activeDateKey] : []);
+      if (!keys.length) return;
+      for (const k of keys) {
+        const prev = getDayEntry(k);
+        const history = Array.isArray(prev.history) ? [...prev.history] : [];
+        if (!history.length) continue;
+        const last = history.pop();
+        const match = last.summary.match(/^([A-Z_]+)\s*→\s*([A-Z_]+)/);
+        const revertStatus = match ? match[1] : prev.status;
+        yearData.days[k] = { ...prev, status: revertStatus, history };
+      }
+      await persistYearData("Rückgängig");
+      selectedKeys.clear();
+      multiSelectMode = false;
+      updateBulkUI();
+      closeSheet();
+      renderYear();
+      switchTab("month", true);
+    });
+
+    document.getElementById("closeSheetBtn").addEventListener("click", () => closeSheet(false));
+    sheetBackdrop.addEventListener("click", (e) => { if (e.target === sheetBackdrop) closeSheet(false); });
+
+    document.getElementById("tabYear").addEventListener("click", () => switchTab("year", false));
+    document.getElementById("tabMonth").addEventListener("click", () => switchTab("month", true));
+    document.getElementById("quickViewToggleBtn").addEventListener("click", () => {
+      const inMonth = !monthView.classList.contains("hidden");
+      switchTab(inMonth ? "year" : "month", !inMonth);
+    });
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPopstate) return;
+      if (!sheetBackdrop.classList.contains("hidden")) {
+        closeSheet(true);
+        return;
+      }
+      if (!monthView.classList.contains("hidden")) {
+        switchTab("year", false);
+        return;
+      }
+      // Re-arm guard once so Android back stays in the app on the first press
+      if (auth.currentUser && !appCard.classList.contains("hidden")) {
+        try {
+          history.pushState({ schichtplanGuard: true }, "");
+        } catch (_) {}
+      }
+    });
+    document.getElementById("backToYearBtn").addEventListener("click", () => switchTab("year", true));
+    document.getElementById("prevMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 11) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
+    document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
+
+    const quotaInput = document.getElementById("vacationQuotaInput");
+    quotaInput.value = String(getVacationQuota());
+    quotaInput.addEventListener("change", () => {
+      const val = Math.max(0, Number(quotaInput.value) || 0);
+      quotaInput.value = String(val);
+      localStorage.setItem(getQuotaKey(), String(val));
+      computeStats();
+    });
+
+    yearSelect.addEventListener("change", () => {
+      currentYear = Number(yearSelect.value);
+      yearBadge.textContent = String(currentYear);
+      didAutoScrollYear = false;
+      const savedM = getSavedFocusMonth(currentYear);
+      if (savedM !== null) {
+        focusMonth = savedM;
+      } else if (!hasOpenedMonthInSession) {
+        const now = new Date();
+        focusMonth = now.getFullYear() === currentYear ? now.getMonth() : 0;
+      }
+      quotaInput.value = String(getVacationQuota());
+      loadYearData();
+    });
+
+    document.getElementById("seed2026Btn").addEventListener("click", async () => {
+      if (currentYear !== 2026) return;
+      yearData = { days: { ...EMBEDDED_2026_DAYS } };
+      await persistYearData("2026-Foto komplett neu geladen");
+      renderYear();
+      if (!monthView.classList.contains("hidden")) renderMonthFocus();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ year: currentYear, ...yearData }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `schichtplan-${currentYear}-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById("importFile");
+    document.getElementById("importBtn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      const parsed = JSON.parse(await file.text());
+      if (parsed.days) {
+        yearData = { days: { ...yearData.days, ...parsed.days } };
+        await persistYearData("Backup importiert");
+        renderYear();
+        if (!monthView.classList.contains("hidden")) renderMonthFocus();
+      }
+      importFile.value = "";
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const authStatus = document.getElementById("authStatus");
+      authStatus.textContent = "Logge ein...";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("email").value.trim(), pwInput.value);
+      } catch (e) {
+        authStatus.textContent = "Login fehlgeschlagen: " + e.message;
+        authStatus.className = "status err";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !monthView.classList.contains("hidden")) {
+        saveFocusMonth(currentYear, focusMonth);
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authCard.classList.add("hidden");
+        appCard.classList.remove("hidden");
+        armNavGuard();
+        const savedM = getSavedFocusMonth(currentYear);
+        if (savedM !== null) {
+          focusMonth = savedM;
+          hasOpenedMonthInSession = true;
+        }
+        switchTab("year", false);
+        loadYearData();
+      } else {
+        appCard.classList.add("hidden");
+        authCard.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
