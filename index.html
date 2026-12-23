@@ -441,7 +441,46 @@
     .sheet-head-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .sheet-title { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.35; color: var(--text); word-break: break-word; }
     .sheet-close { width: auto; margin-top: 0; flex-shrink: 0; padding: 7px 12px; font-size: 0.82rem; }
-    .sheet-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .sheet-meta { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .sheet-overall-ranges {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .sheet-overall-range {
+      font-size: 0.86rem; font-weight: 800; color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 9px; padding: 6px 10px;
+      text-align: center; white-space: nowrap;
+    }
+    .sheet-range-list {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .sheet-range-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-radius: 9px;
+      font-size: 0.82rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+    }
+    .sheet-range-item .rng-dates { white-space: nowrap; }
+    .sheet-range-item .rng-shift {
+      font-size: 0.76rem; font-weight: 700; color: #bae6fd;
+      background: rgba(15, 23, 42, 0.55); padding: 2px 7px; border-radius: 6px;
+      white-space: nowrap;
+    }
+    .sheet-summary-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px;
+    }
+    .sheet-count-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 800;
+      background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0;
+    }
+    .sheet-count-pill.vac { background: rgba(236, 72, 153, 0.18); border-color: rgba(244, 114, 182, 0.55); color: #fdf2f8; }
+    .sheet-count-pill.sick { background: rgba(127, 29, 29, 0.45); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+    .sheet-count-pill.free { background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.45); color: #dcfce7; }
     .sheet-pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 10px;
       font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border); background: var(--surface-2); color: #e2e8f0;
@@ -1267,11 +1306,80 @@
         ? `${currentStatusObj.label} · ${formatShortDateDE(keys[0])}`
         : `${keys.length} Tage markiert`;
 
-      const pills = [];
-      if (keys.length === 1 && draftHoliday) {
-        pills.push(`<span class="sheet-pill holiday">🎊 ${getHolidayName(keys[0], first)}</span>`);
+      const metaParts = [];
+      if (keys.length > 1) {
+        const parseKey = (k) => {
+          const [y, m, d] = k.split("-").map(Number);
+          return new Date(y, m - 1, d);
+        };
+        const isNextDay = (k1, k2) => {
+          const d1 = parseKey(k1);
+          const d2 = parseKey(k2);
+          return Math.round((d2 - d1) / 86400000) === 1;
+        };
+        const getStatusLabel = (stId) => {
+          const obj = STATUSES.find(s => s.id === stId);
+          return obj ? obj.label : stId;
+        };
+
+        // Gelbe Zeilen: zusammenhängende Datumsblöcke (Lücken wie 21.09. werden getrennt)
+        const overallRanges = [];
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const prevOverall = overallRanges[overallRanges.length - 1];
+          if (prevOverall && isNextDay(prevOverall.end, k)) {
+            prevOverall.end = k;
+          } else {
+            overallRanges.push({ start: k, end: k });
+          }
+        }
+        const overallHtml = overallRanges.map(r => {
+          const txt = r.start === r.end
+            ? formatShortDateDE(r.start)
+            : `${formatShortDateDE(r.start)} – ${formatShortDateDE(r.end)}`;
+          return `<div class="sheet-overall-range">${txt}</div>`;
+        }).join("");
+        metaParts.push(`<div class="sheet-overall-ranges">${overallHtml}</div>`);
+
+        const countsByStatus = {};
+        const ranges = [];
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const e = entries[i] || { status: "FREI" };
+          const st = e.status || "FREI";
+          countsByStatus[st] = (countsByStatus[st] || 0) + 1;
+          const last = ranges[ranges.length - 1];
+          if (last && last.status === st && isNextDay(last.end, k)) {
+            last.end = k;
+            last.count++;
+          } else {
+            ranges.push({ start: k, end: k, status: st, count: 1 });
+          }
+        }
+        const rangeRows = ranges.map(r => {
+          const dateStr = r.start === r.end
+            ? formatShortDateDE(r.start)
+            : `${formatShortDateDE(r.start)} – ${formatShortDateDE(r.end)}`;
+          const label = getStatusLabel(r.status);
+          return `<div class="sheet-range-item"><span class="rng-dates">${dateStr}</span><span class="rng-shift">${label} (${r.count}×)</span></div>`;
+        });
+        metaParts.push(`<div class="sheet-range-list">${rangeRows.join("")}</div>`);
+
+        const summaryPills = Object.entries(countsByStatus).map(([st, cnt]) => {
+          const cls = (st === "U_GEN" || st === "U_SPONT") ? "vac"
+            : (st === "K" || st === "K_URLAUB") ? "sick"
+            : (st === "FREI_GRUEN") ? "free" : "";
+          return `<span class="sheet-count-pill ${cls}">${getStatusLabel(st)}: ${cnt} ${cnt === 1 ? "Tag" : "Tage"}</span>`;
+        });
+        metaParts.push(`<div class="sheet-summary-row">${summaryPills.join("")}</div>`);
       }
-      if (sheetMeta) sheetMeta.innerHTML = pills.join("");
+      if (keys.length === 1 && draftHoliday) {
+        metaParts.push(`<span class="sheet-pill holiday">🎊 ${getHolidayName(keys[0], first)}</span>`);
+      }
+      if (sheetMeta) {
+        sheetMeta.innerHTML = metaParts.join("");
+        sheetMeta.classList.toggle("hidden", metaParts.length === 0);
+      }
 
       syncHolidayToggleUI();
       holidayNameField.value = keys.length === 1 ? getHolidayName(keys[0], first) : (first.holidayName || "");
