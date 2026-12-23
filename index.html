@@ -867,9 +867,15 @@
     }
 
     function getQuotaKey(year = currentYear) { return `schichtplan_quota_${year}`; }
-    function countUsedVacationForDays(daysObj) {
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
+    function countUsedVacationForDays(daysObj, beforeDateKey = null) {
       let used = 0;
-      for (const entry of Object.values(daysObj || {})) {
+      for (const [k, entry] of Object.entries(daysObj || {})) {
+        if (beforeDateKey && !(k < beforeDateKey)) continue;
         const st = entry?.status || "FREI";
         // K_URLAUB = Krank im Urlaub -> zählt NICHT als beanspruchter Urlaub (Tag wird zurückgegeben)
         if (st === "U_GEN" || st === "U_SPONT") used++;
@@ -886,7 +892,8 @@
       if (year <= 2026) return 0;
       const prevYear = year - 1;
       const prevQuota = getBaseQuotaForYear(prevYear);
-      const usedPrev = countUsedVacationForDays(prevYearDays);
+      const prevYearEndKey = `${prevYear + 1}-01-01`;
+      const usedPrev = countUsedVacationForDays(prevYearDays, prevYearEndKey);
       return Math.max(0, prevQuota - usedPrev);
     }
     function getVacationQuota(year = currentYear) {
@@ -905,21 +912,25 @@
         FREI_GRUEN: 0,
         SWAP: 0, UPCOMING_U: 0
       };
-      const now = new Date();
-      const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const todayKey = getTodayKey();
       const prefix = monthFilter === null
         ? `${currentYear}-`
         : `${currentYear}-${pad(monthFilter + 1)}-`;
 
+      let usedVacation = 0;
       for (const [k, entry] of Object.entries(yearData.days || {})) {
         if (!k.startsWith(prefix)) continue;
         const st = entry.status || "FREI";
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
-        if ((st === "U_GEN" || st === "U_SPONT") && k >= todayKey) counts.UPCOMING_U++;
+        if (st === "U_GEN" || st === "U_SPONT") {
+          if (k < todayKey) {
+            usedVacation++; // erst nach Ablauf des Tages beansprucht
+          } else {
+            counts.UPCOMING_U++; // kommende/heutige Urlaubstage = Offener Urlaub
+          }
+        }
       }
-
-      const usedVacation = counts.U_GEN + counts.U_SPONT; // K_URLAUB wird bewusst nicht abgezogen
       const quotaTotal = getVacationQuota();
       const remainingVacation = quotaTotal - usedVacation;
       const totalSick = counts.K + counts.K_URLAUB;
