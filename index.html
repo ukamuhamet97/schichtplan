@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v29)</title>
+  <title>Schichtplan — Muhamet Uka (v30)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -1236,11 +1236,13 @@
       const normHoliday = holidayLabel.toLowerCase();
       const normNote = compactNote.toLowerCase();
       const normNoteWord = noteWord.toLowerCase();
+      const isHolidayBoilerplateNote = /gesetzlicher\s+feiertag/i.test(compactNote) || /niedersachsen/i.test(compactNote);
       const isDuplicateNote = Boolean(
-        holidayLabel && (
-          (normNote && (normNote === normHoliday || normHoliday.includes(normNote))) ||
-          (normNoteWord && (normNoteWord === normHoliday || normHoliday.includes(normNoteWord)))
-        )
+        isHolidayBoilerplateNote ||
+        (holidayLabel && (
+          (normNote && (normNote === normHoliday || normHoliday.includes(normNote) || normNote.includes(normHoliday))) ||
+          (normNoteWord && (normNoteWord === normHoliday || normHoliday.includes(normNoteWord) || normNoteWord.includes(normHoliday)))
+        ))
       );
       const showNotePill = Boolean(noteWord) && !isDuplicateNote;
       el.innerHTML = `
@@ -1609,7 +1611,9 @@
       holidayNameField.value = keys.length === 1 ? getHolidayName(keys[0], first) : (first.holidayName || "");
 
       plannedSelect.value = first.plannedFrom || "";
-      noteField.value = first.note || "";
+      const rawNote = first.note || "";
+      const hideBoilerplateInSheet = draftHoliday && (/gesetzlicher\s+feiertag/i.test(rawNote) || /niedersachsen/i.test(rawNote));
+      noteField.value = hideBoilerplateInSheet ? "" : rawNote;
       swapBadgeField.value = first.swapBadge || "";
       sheetStatus.textContent = draftStatus === "K_URLAUB"
         ? "Krank im Urlaub: Tag wird nicht von den Urlaubstagen abgezogen."
@@ -1743,15 +1747,18 @@
           ? prev.status
           : (prev.vacationReturnedFrom || "");
 
+        const effectiveHolidayName = draftHoliday ? (nextHolidayName || NI_HOLIDAYS[currentYear]?.[k] || "Feiertag") : "";
+        const isBoilerplate = /gesetzlicher\s+feiertag/i.test(nextNote) || /niedersachsen/i.test(nextNote);
+        const cleanedNote = (draftHoliday && isBoilerplate) ? "" : nextNote;
         yearData.days[k] = {
           ...prev,
           status: draftStatus,
           plannedFrom: nextPlanned,
-          note: nextNote,
+          note: cleanedNote,
           swapBadge: nextBadge,
           isHoliday: draftHoliday,
           holidayRemoved: !draftHoliday,
-          holidayName: draftHoliday ? (nextHolidayName || NI_HOLIDAYS[currentYear]?.[k] || "Feiertag") : "",
+          holidayName: effectiveHolidayName,
           vacationReturnedFrom: draftStatus === "K_URLAUB" ? prevVacationKind : "",
           history
         };
