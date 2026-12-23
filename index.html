@@ -105,23 +105,71 @@
     button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.82rem; }
 
     /* Header: Name prominent in its own row */
+    @keyframes bannerAurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes nameShimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    @keyframes nameFloatGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35)) drop-shadow(0 0 14px rgba(34, 197, 94, 0.2));
+        transform: translateY(0px);
+      }
+      50% {
+        filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.35));
+        transform: translateY(-1px);
+      }
+    }
     .name-banner {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 14px;
-      background: linear-gradient(90deg, rgba(34,197,94,0.16), rgba(245,158,11,0.12));
-      border: 1px solid rgba(34,197,94,0.38);
+      background: linear-gradient(120deg, rgba(34,197,94,0.20), rgba(245,158,11,0.22), rgba(56,189,248,0.18), rgba(236,72,153,0.16));
+      background-size: 300% 300%;
+      animation: bannerAurora 9s ease infinite;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       margin-bottom: 10px;
     }
+    .name-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+      background-size: 220% 100%;
+      animation: nameShimmer 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
     .name-banner .user-name {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #dcfce7;
-      letter-spacing: -0.01em;
+      position: relative;
+      font-size: 1.42rem;
+      font-weight: 950;
+      letter-spacing: 0.01em;
       white-space: nowrap;
+      background: linear-gradient(90deg, #fef08a 0%, #ffffff 24%, #4ade80 48%, #38bdf8 72%, #f472b6 90%, #fef08a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: nameShimmer 5s linear infinite, nameFloatGlow 3.2s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .name-banner .user-name.burst {
+      animation: nameShimmer 1.2s linear infinite, namePopBurst 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes namePopBurst {
+      0% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5)); }
+      40% { transform: scale(1.08) rotate(-1deg); filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.95)); }
+      100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45)); }
     }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
@@ -612,8 +660,8 @@
     <div id="appCard" class="hidden">
       <div id="summaryCard" class="card">
         <div class="name-banner">
-          <span class="user-name">Muhamet Uka</span>
           <button id="logoutBtn" class="btn-danger btn-sm" type="button" style="flex-shrink:0;">Logout</button>
+          <span class="user-name" data-text="Muhamet Uka">Muhamet Uka</span>
         </div>
 
         <div class="topbar">
@@ -1702,6 +1750,15 @@
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    const userNameEl = document.querySelector(".name-banner .user-name");
+    if (userNameEl) {
+      userNameEl.addEventListener("click", () => {
+        userNameEl.classList.remove("burst");
+        void userNameEl.offsetWidth;
+        userNameEl.classList.add("burst");
+        setTimeout(() => userNameEl.classList.remove("burst"), 600);
+      });
+    }
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && !monthView.classList.contains("hidden")) {
