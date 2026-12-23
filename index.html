@@ -401,7 +401,31 @@
       white-space: nowrap;
       text-align: center;
     }
-    .year-grid .day-cell.has-span-label { z-index: 4; }
+    .year-grid .day-cell.has-span-label { z-index: 4; overflow: visible; }
+    .year-grid .day-cell { overflow: hidden; }
+    .year-grid .note-pill.span-label,
+    .year-grid .holiday-pill.span-label {
+      position: relative;
+      z-index: 6;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      text-align: center;
+      border-radius: 5px;
+      padding: 1px 4px;
+      font-size: 0.56rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+    .year-grid .note-pill.span-label {
+      background: rgba(24, 24, 38, 0.95);
+      color: #fdf2f8;
+      border: 1px solid rgba(244, 114, 182, 0.78);
+    }
+    .year-grid .holiday-pill.span-label {
+      background: rgba(20, 83, 45, 0.96);
+      color: #dcfce7;
+      border: 1px solid rgba(74, 222, 128, 0.85);
+    }
 
     .st-FREI { background: var(--frei-bg); color: var(--frei-fg); border-color: rgba(148,163,184,0.14); }
     .st-FREI_GRUEN { background: var(--frei-green-bg); color: var(--frei-green-fg); border-color: var(--frei-green-border); }
@@ -1364,6 +1388,9 @@
 
       requestAnimationFrame(() => {
         fitYearNoteLabels();
+        yearView.querySelectorAll(".days-grid").forEach(grid => {
+          applySpanningNoteLabels(grid);
+        });
       });
       computeStats();
       renderAuditTable();
@@ -1394,6 +1421,7 @@
       if (!cleaned) return "";
       if (/karfreitag/i.test(cleaned)) return "Karfr.";
       if (/ostermontag/i.test(cleaned)) return "Ostern";
+      if (/oster/i.test(cleaned)) return "Ostern";
       if (/pfingstmontag/i.test(cleaned)) return "Pfingst.";
       if (/christi\s+himmelfahrt/i.test(cleaned)) return "Himmelf.";
       if (/weihnachtstag/i.test(cleaned)) return "Weihn.";
@@ -1401,16 +1429,22 @@
       if (/reformationstag/i.test(cleaned)) return "Reform.";
       if (/neujahr/i.test(cleaned)) return "Neujahr";
       const firstWord = getNoteFirstWord(cleaned) || cleaned;
-      return firstWord.length > 7 ? firstWord.slice(0, 6) + "…" : firstWord;
+      return firstWord.length > 6 ? firstWord.slice(0, 5) + "…" : firstWord;
     }
 
     function fitYearNoteLabels() {
+      const isNarrow = window.innerWidth <= 760;
       yearView.querySelectorAll(".day-cell .note-pill").forEach(pill => {
         const cell = pill.closest(".day-cell");
         if (!cell) return;
         const full = decodeURIComponent(pill.dataset.noteFull || pill.textContent || "");
-        pill.textContent = full;
         pill.style.fontSize = "";
+        if (isNarrow) {
+          pill.textContent = shortYearLabel(full);
+          pill.style.fontSize = "0.46rem";
+          return;
+        }
+        pill.textContent = full;
         if (pill.scrollWidth <= cell.clientWidth - 3) return;
         pill.textContent = shortYearLabel(full);
         pill.style.fontSize = "0.47rem";
@@ -1419,8 +1453,13 @@
         const cell = pill.closest(".day-cell");
         if (!cell) return;
         const full = decodeURIComponent(pill.dataset.holidayFull || pill.textContent || "");
-        pill.textContent = full;
         pill.style.fontSize = "";
+        if (isNarrow) {
+          pill.textContent = shortYearLabel(full);
+          pill.style.fontSize = "0.46rem";
+          return;
+        }
+        pill.textContent = full;
         if (pill.scrollWidth <= cell.clientWidth - 3) return;
         pill.textContent = shortYearLabel(full);
         pill.style.fontSize = "0.47rem";
@@ -1965,6 +2004,9 @@
       if (!monthView.classList.contains("hidden")) applySpanningNoteLabels(monthGrid);
       if (!yearView.classList.contains("hidden")) {
         fitYearNoteLabels();
+        yearView.querySelectorAll(".days-grid").forEach(grid => {
+          applySpanningNoteLabels(grid);
+        });
       }
     });
 
