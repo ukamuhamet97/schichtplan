@@ -579,7 +579,6 @@
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
-            <button id="seed2026Btn" class="btn-ghost btn-sm" type="button">2026 Reset</button>
             <button id="exportBtn" class="btn-ghost btn-sm" type="button">Backup</button>
             <button id="importBtn" class="btn-ghost btn-sm" type="button">Import</button>
             <input id="importFile" type="file" accept="application/json" class="hidden" />
@@ -1609,14 +1608,6 @@
       }
       updateQuotaUI();
       loadYearData();
-    });
-
-    document.getElementById("seed2026Btn").addEventListener("click", async () => {
-      if (currentYear !== 2026) return;
-      yearData = { days: { ...EMBEDDED_2026_DAYS } };
-      await persistYearData("2026-Foto komplett neu geladen");
-      renderYear();
-      if (!monthView.classList.contains("hidden")) renderMonthFocus();
     });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
