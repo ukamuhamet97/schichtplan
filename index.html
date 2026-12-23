@@ -369,6 +369,29 @@
       padding: 1px 3px; border-radius: 4px;
       background: rgba(245, 158, 11, 0.22); color: #fde68a;
     }
+    .year-grid .day-cell .holiday-pill {
+      font-size: 0.54rem;
+      font-weight: 800;
+      line-height: 1.1;
+      padding: 1px 3px;
+      border-radius: 4px;
+      background: rgba(20, 83, 45, 0.92);
+      color: #dcfce7;
+      border: 1px solid rgba(74, 222, 128, 0.65);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .year-grid .day-cell .holiday-pill.span-label {
+      position: relative;
+      z-index: 6;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
     .year-grid .day-cell .note-pill {
       font-size: 0.54rem;
       font-weight: 700;
@@ -1249,7 +1272,7 @@
         <span class="num">${day}${isHoliday ? `<span class="holiday-mark" aria-label="Feiertag">🎊</span>` : ""}</span>
         <span class="code">${stObj.short}${entry.status === "U_GEN" ? `<span style="font-size:0.6em;vertical-align:super;margin-left:1px;opacity:0.9;">*</span>` : ""}</span>
         ${badgeText ? `<span class="swap-pill">${badgeText}</span>` : ""}
-        ${isHoliday && isFocus ? `<span class="swap-pill holiday-pill">${holidayLabel}</span>` : ""}
+        ${isHoliday ? `<span class="${isFocus ? "swap-pill " : ""}holiday-pill" data-holiday-full="${encodeURIComponent(holidayLabel)}">${isFocus ? holidayLabel : getNoteFirstWord(holidayLabel) || holidayLabel}</span>` : ""}
         ${showNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(compactNote)}">${isFocus ? noteWord : compactNote}</span>` : ""}
       `;
 
@@ -1398,6 +1421,20 @@
         }
         pill.style.fontSize = "0.48rem";
       });
+      yearView.querySelectorAll(".day-cell .holiday-pill:not(.span-label)").forEach(pill => {
+        const cell = pill.closest(".day-cell");
+        if (!cell) return;
+        const full = decodeURIComponent(pill.dataset.holidayFull || pill.textContent || "");
+        pill.textContent = full;
+        pill.style.fontSize = "";
+        if (pill.scrollWidth <= cell.clientWidth - 4) return;
+        const shortWord = getNoteFirstWord(full);
+        if (shortWord && shortWord !== full) {
+          pill.textContent = shortWord;
+          if (pill.scrollWidth <= cell.clientWidth - 4) return;
+        }
+        pill.style.fontSize = "0.46rem";
+      });
     }
 
     function applySpanningNoteLabels(container = monthGrid) {
@@ -1410,38 +1447,42 @@
       });
       byRow.forEach(rowCells => {
         rowCells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-        let i = 0;
-        while (i < rowCells.length) {
-          const pill = rowCells[i].querySelector(".note-pill");
-          if (!pill) { i++; continue; }
-          const fullText = decodeURIComponent(pill.dataset.noteFull || "");
-          const normKey = fullText.toLowerCase().replace(/\s+/g, " ").trim();
-          let j = i + 1;
-          while (j < rowCells.length) {
-            const nextPill = rowCells[j].querySelector(".note-pill");
-            if (!nextPill) break;
-            const nextText = decodeURIComponent(nextPill.dataset.noteFull || "").toLowerCase().replace(/\s+/g, " ").trim();
-            if (!nextText || nextText !== normKey) break;
-            j++;
-          }
-          const spanCount = j - i;
-          if (spanCount >= 2 && fullText) {
-            const firstRect = rowCells[i].getBoundingClientRect();
-            const lastRect = rowCells[j - 1].getBoundingClientRect();
-            const totalSpanWidth = Math.max(60, Math.round(lastRect.right - firstRect.left - 6));
-            pill.textContent = fullText;
-            pill.classList.add("span-label");
-            rowCells[i].classList.add("has-span-label");
-            pill.style.width = `${totalSpanWidth}px`;
-            pill.style.maxWidth = "none";
-            pill.style.alignSelf = "flex-start";
-            for (let k = i + 1; k < j; k++) {
-              const hiddenPill = rowCells[k].querySelector(".note-pill");
-              if (hiddenPill) hiddenPill.remove();
+        const mergeSelector = (selector, attr) => {
+          let i = 0;
+          while (i < rowCells.length) {
+            const pill = rowCells[i].querySelector(selector);
+            if (!pill) { i++; continue; }
+            const fullText = decodeURIComponent(pill.dataset[attr] || "");
+            const normKey = fullText.toLowerCase().replace(/\s+/g, " ").trim();
+            let j = i + 1;
+            while (j < rowCells.length) {
+              const nextPill = rowCells[j].querySelector(selector);
+              if (!nextPill) break;
+              const nextText = decodeURIComponent(nextPill.dataset[attr] || "").toLowerCase().replace(/\s+/g, " ").trim();
+              if (!nextText || nextText !== normKey) break;
+              j++;
             }
+            const spanCount = j - i;
+            if (spanCount >= 2 && fullText) {
+              const firstRect = rowCells[i].getBoundingClientRect();
+              const lastRect = rowCells[j - 1].getBoundingClientRect();
+              const totalSpanWidth = Math.max(60, Math.round(lastRect.right - firstRect.left - 6));
+              pill.textContent = fullText;
+              pill.classList.add("span-label");
+              rowCells[i].classList.add("has-span-label");
+              pill.style.width = `${totalSpanWidth}px`;
+              pill.style.maxWidth = "none";
+              pill.style.alignSelf = "flex-start";
+              for (let k = i + 1; k < j; k++) {
+                const hiddenPill = rowCells[k].querySelector(selector);
+                if (hiddenPill) hiddenPill.remove();
+              }
+            }
+            i = j;
           }
-          i = j;
-        }
+        };
+        mergeSelector(".note-pill", "noteFull");
+        mergeSelector(".holiday-pill", "holidayFull");
       });
     }
 
