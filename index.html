@@ -715,18 +715,6 @@
           <input id="importFile" type="file" accept="application/json" class="hidden" />
         </div>
 
-        <div id="gcalBar" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-            <strong style="font-size:0.84rem;color:var(--gold);">Google Kalender Sync (Schichtplan · ohne Feiertage)</strong>
-            <div style="display:flex;gap:6px;">
-              <button id="gcalSaveUrlBtn" class="btn-ghost btn-sm" type="button">URL speichern</button>
-              <button id="gcalTestBtn" class="btn-ghost btn-sm" type="button">Monat testen</button>
-            </div>
-          </div>
-          <input id="gcalWebhookInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:0;font-size:0.84rem;padding:8px 10px;" />
-          <div id="gcalStatus" class="status" style="margin-top:0;">Kein Webhook hinterlegt.</div>
-        </div>
-
         <div id="statsRow" class="stats-groups"></div>
         <div id="syncStatus" class="status">Bereit</div>
       </div>
@@ -1780,97 +1768,6 @@
       syncStatus.className = "status ok";
     }
 
-    const GCAL_WEBHOOK_KEY = "schichtplan_gcal_webhook";
-    const gcalWebhookInput = document.getElementById("gcalWebhookInput");
-    const gcalStatus = document.getElementById("gcalStatus");
-
-    function initGcalUI() {
-      if (!gcalWebhookInput) return;
-      const savedUrl = localStorage.getItem(GCAL_WEBHOOK_KEY) || "";
-      gcalWebhookInput.value = savedUrl;
-      if (gcalStatus) {
-        gcalStatus.textContent = savedUrl
-          ? "Aktiv: Feiertage werden ausgeschlossen, Einträge gehen an „Schichtplan“."
-          : "Kein Webhook hinterlegt.";
-        gcalStatus.className = savedUrl ? "status ok" : "status";
-      }
-    }
-
-    async function syncToGoogleCalendar(keys, { testOnly = false } = {}) {
-      const webhookUrl = (localStorage.getItem(GCAL_WEBHOOK_KEY) || gcalWebhookInput?.value || "").trim();
-      if (!webhookUrl) return { ok: false, reason: "no_url" };
-
-      const targetKeys = Array.isArray(keys) && keys.length ? keys : [];
-      if (!targetKeys.length) return { ok: true, count: 0 };
-
-      const items = targetKeys.map(k => {
-        const entry = getDayEntry(k);
-        const holiday = isDayHoliday(k, entry);
-        return {
-          date: k,
-          status: entry.status || "FREI",
-          note: entry.note || "",
-          plannedFrom: entry.plannedFrom || "",
-          isHoliday: holiday,
-          holidayName: getHolidayName(k, entry)
-        };
-      });
-
-      const nonHolidayItems = items.filter(item => !item.isHoliday);
-      if (!nonHolidayItems.length && !testOnly) {
-        if (gcalStatus) {
-          gcalStatus.textContent = "Feiertag übersprungen (nicht in Google Kalender geschrieben).";
-          gcalStatus.className = "status";
-        }
-        return { ok: true, count: 0, skippedHolidays: items.length };
-      }
-
-      try {
-        await fetch(webhookUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            calendarName: "Schichtplan",
-            excludeHolidays: true,
-            items: nonHolidayItems
-          })
-        });
-        if (gcalStatus) {
-          gcalStatus.textContent = `Google Kalender Sync gesendet (${nonHolidayItems.length} Einträge, Feiertage ausgelassen) · ${new Date().toLocaleTimeString("de-DE")}`;
-          gcalStatus.className = "status ok";
-        }
-        return { ok: true, count: nonHolidayItems.length };
-      } catch (err) {
-        if (gcalStatus) {
-          gcalStatus.textContent = `Google Kalender Sync Fehler: ${err.message}`;
-          gcalStatus.className = "status err";
-        }
-        return { ok: false, error: err.message };
-      }
-    }
-
-    document.getElementById("gcalSaveUrlBtn")?.addEventListener("click", () => {
-      const url = (gcalWebhookInput?.value || "").trim();
-      localStorage.setItem(GCAL_WEBHOOK_KEY, url);
-      initGcalUI();
-    });
-
-    document.getElementById("gcalTestBtn")?.addEventListener("click", async () => {
-      const url = (gcalWebhookInput?.value || "").trim();
-      if (!url) {
-        if (gcalStatus) {
-          gcalStatus.textContent = "Bitte zuerst die Apps-Script-URL eintragen.";
-          gcalStatus.className = "status err";
-        }
-        return;
-      }
-      localStorage.setItem(GCAL_WEBHOOK_KEY, url);
-      const totalDays = new Date(currentYear, focusMonth + 1, 0).getDate();
-      const monthKeys = Array.from({ length: totalDays }, (_, i) => dateKey(currentYear, focusMonth, i + 1));
-      await syncToGoogleCalendar(monthKeys, { testOnly: true });
-    });
-
     document.getElementById("saveDayBtn").addEventListener("click", async () => {
       const keys = activeDateKeys.length ? activeDateKeys : (activeDateKey ? [activeDateKey] : []);
       if (!keys.length) return;
@@ -1923,7 +1820,6 @@
       }
 
       await persistYearData(isBulk ? `${keys.length} Tage gespeichert` : "Tag gespeichert");
-      await syncToGoogleCalendar(keys);
       selectedKeys.clear();
       multiSelectMode = false;
       updateBulkUI();
@@ -1956,7 +1852,6 @@
         yearData.days[k] = { ...prev, status: revertStatus, history };
       }
       await persistYearData("Rückgängig");
-      await syncToGoogleCalendar(keys);
       selectedKeys.clear();
       multiSelectMode = false;
       updateBulkUI();
@@ -2026,7 +1921,6 @@
       if (yearSelect.value === "__MORE__") {
         maxYearInSelect += 10;
         populateYearOptions(currentYear);
-        initGcalUI();
         yearSelect.showPicker?.();
         return;
       }
