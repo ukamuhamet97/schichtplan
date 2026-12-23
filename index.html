@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v26)</title>
+  <title>Schichtplan — Muhamet Uka (v27)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -406,7 +406,10 @@
       gap: 2px;
       padding: 4px 3px;
       justify-content: flex-start;
-      overflow: hidden;
+      overflow: visible;
+    }
+    .focus-grid .day-cell.has-span-label {
+      z-index: 4;
     }
     .focus-grid .num { font-size: 0.76rem; }
     .focus-grid .code { font-size: 1.1rem; }
@@ -441,13 +444,14 @@
     }
     .focus-grid .note-pill.span-label {
       position: relative;
-      z-index: 3;
-      white-space: normal;
+      z-index: 6;
+      white-space: nowrap;
       overflow: visible;
       text-overflow: clip;
       text-align: center;
-      background: rgba(24, 24, 38, 0.92);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      background: rgba(24, 24, 38, 0.95);
+      border-color: rgba(244, 114, 182, 0.72);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
     }
 
     .bulk-bar {
@@ -1347,19 +1351,25 @@
           const pill = rowCells[i].querySelector(".note-pill");
           if (!pill) { i++; continue; }
           const fullText = decodeURIComponent(pill.dataset.noteFull || "");
+          const normKey = fullText.toLowerCase().replace(/\s+/g, " ").trim();
           let j = i + 1;
           while (j < rowCells.length) {
             const nextPill = rowCells[j].querySelector(".note-pill");
-            if (!nextPill || nextPill.dataset.noteFull !== pill.dataset.noteFull) break;
+            if (!nextPill) break;
+            const nextText = decodeURIComponent(nextPill.dataset.noteFull || "").toLowerCase().replace(/\s+/g, " ").trim();
+            if (!nextText || nextText !== normKey) break;
             j++;
           }
           const spanCount = j - i;
           if (spanCount >= 2 && fullText) {
+            const firstRect = rowCells[i].getBoundingClientRect();
+            const lastRect = rowCells[j - 1].getBoundingClientRect();
+            const totalSpanWidth = Math.max(60, Math.round(lastRect.right - firstRect.left - 6));
             pill.textContent = fullText;
             pill.classList.add("span-label");
-            const gapPx = 4;
-            const widthPx = spanCount * rowCells[i].getBoundingClientRect().width + (spanCount - 1) * gapPx - 6;
-            pill.style.width = `${Math.max(60, Math.round(widthPx))}px`;
+            rowCells[i].classList.add("has-span-label");
+            pill.style.width = `${totalSpanWidth}px`;
+            pill.style.maxWidth = "none";
             pill.style.alignSelf = "flex-start";
             for (let k = i + 1; k < j; k++) {
               const hiddenPill = rowCells[k].querySelector(".note-pill");
