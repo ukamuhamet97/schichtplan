@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v27)</title>
+  <title>Schichtplan — Muhamet Uka (v28)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -1202,12 +1202,17 @@
 
       const noteWord = getNoteFirstWord(entry.note);
       const showNotePill = isFocus && Boolean(noteWord);
+      const holidayLabel = holidayName ? holidayName.replace(/^🎊\s*/, "").trim() : "";
+      const normHoliday = holidayLabel.toLowerCase();
+      const normNoteWord = noteWord.toLowerCase();
+      const isDuplicateNote = Boolean(holidayLabel && normNoteWord && (normNoteWord === normHoliday || normHoliday.includes(normNoteWord)));
+      const showEffectiveNotePill = showNotePill && !isDuplicateNote;
       el.innerHTML = `
-        <span class="num">${day}${isHoliday ? " 🎊" : ""}</span>
+        <span class="num">${day}</span>
         <span class="code">${stObj.short}${entry.status === "U_GEN" ? `<span style="font-size:0.6em;vertical-align:super;margin-left:1px;opacity:0.9;">*</span>` : ""}</span>
         ${badgeText ? `<span class="swap-pill">${badgeText}</span>` : ""}
-        ${isHoliday && isFocus ? `<span class="swap-pill holiday-pill">${holidayName}</span>` : ""}
-        ${showNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(getCompactNoteLabel(entry.note))}">${noteWord}</span>` : ""}
+        ${isHoliday && isFocus ? `<span class="swap-pill holiday-pill">${holidayLabel}</span>` : ""}
+        ${showEffectiveNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(getCompactNoteLabel(entry.note))}">${noteWord}</span>` : ""}
       `;
 
       if (!isFocus) {
@@ -1535,7 +1540,8 @@
         metaParts.push(`<div class="sheet-summary-row">${summaryPills.join("")}</div>`);
       }
       if (keys.length === 1 && draftHoliday) {
-        metaParts.push(`<span class="sheet-pill holiday">🎊 ${getHolidayName(keys[0], first)}</span>`);
+        const cleanH = String(getHolidayName(keys[0], first) || "").replace(/^🎊\s*/, "").trim();
+        metaParts.push(`<span class="sheet-pill holiday">${cleanH}</span>`);
       }
       if (sheetMeta) {
         sheetMeta.innerHTML = metaParts.join("");
