@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v21)</title>
+  <title>Schichtplan — Muhamet Uka (v22)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -590,9 +590,9 @@
         <div class="quota-bar">
           <label>
             Gesamturlaub (inkl. Übertrag):
-            <input id="vacationQuotaInput" type="number" min="0" max="90" value="43" />
+            <input id="vacationQuotaInput" type="number" min="0" max="120" value="43" />
           </label>
-          <span class="sub">13 aus Vorjahr + 30 regulär = 43</span>
+          <span id="quotaHint" class="sub">13 aus Vorjahr + 30 regulär = 43</span>
         </div>
 
         <div id="statsRow" class="stats-groups"></div>
@@ -774,6 +774,8 @@
       : (new Date().getFullYear() === 2026 ? new Date().getMonth() : 11);
     let hasOpenedMonthInSession = savedInitialMonth !== null;
     let yearData = { days: {} };
+    let prevYearDays = {};
+    const BASE_ANNUAL_VACATION = 30;
     let activeDateKey = null;
     let activeDateKeys = [];
     let draftStatus = "FREI";
@@ -855,11 +857,37 @@
       return yearData.days?.[key] || { status: "FREI", plannedFrom: "", note: "", history: [] };
     }
 
-    function getQuotaKey() { return `schichtplan_quota_${currentYear}`; }
-    function getVacationQuota() {
-      const saved = Number(localStorage.getItem(getQuotaKey()));
+    function getQuotaKey(year = currentYear) { return `schichtplan_quota_${year}`; }
+    function countUsedVacationForDays(daysObj) {
+      let used = 0;
+      for (const entry of Object.values(daysObj || {})) {
+        const st = entry?.status || "FREI";
+        if (st === "U_GEN" || st === "U_SPONT") used++;
+      }
+      return used;
+    }
+    function getBaseQuotaForYear(year) {
+      if (year === 2026) return 43;
+      const saved = Number(localStorage.getItem(getQuotaKey(year)));
       if (Number.isFinite(saved) && saved > 0) return saved;
-      return currentYear === 2026 ? 43 : 30;
+      return BASE_ANNUAL_VACATION;
+    }
+    function getCarryoverFromPrevYear(year = currentYear) {
+      if (year <= 2026) return 0;
+      const prevYear = year - 1;
+      const prevQuota = getBaseQuotaForYear(prevYear);
+      const prevSourceDays = prevYear === 2026 && Object.keys(prevYearDays).length === 0
+        ? EMBEDDED_2026_DAYS
+        : prevYearDays;
+      const usedPrev = countUsedVacationForDays(prevSourceDays);
+      return Math.max(0, prevQuota - usedPrev);
+    }
+    function getVacationQuota(year = currentYear) {
+      if (year === 2026) {
+        const saved2026 = Number(localStorage.getItem(getQuotaKey(2026)));
+        return Number.isFinite(saved2026) && saved2026 > 0 ? saved2026 : 43;
+      }
+      return BASE_ANNUAL_VACATION + getCarryoverFromPrevYear(year);
     }
 
     function computeStats(monthFilter = null) {
@@ -1365,6 +1393,12 @@
       try {
         const snap = await getDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear)));
         yearData = snap.exists() ? { days: snap.data().days || {} } : { days: {} };
+        if (currentYear > 2026) {
+          const prevSnap = await getDoc(doc(db, "users", user.uid, "jahresplan", String(currentYear - 1)));
+          prevYearDays = prevSnap.exists() ? (prevSnap.data().days || {}) : EMBEDDED_2026_DAYS;
+        } else {
+          prevYearDays = {};
+        }
         const hMap = NI_HOLIDAYS[currentYear] || {};
         let changed = false;
         for (const [hk, hname] of Object.entries(hMap)) {
@@ -1389,6 +1423,7 @@
             updatedAt: new Date().toISOString()
           });
         }
+        updateQuotaUI();
         syncStatus.textContent = `Synchronisiert (${currentYear})`;
         syncStatus.className = "status ok";
       } catch (e) {
@@ -1534,11 +1569,30 @@
     document.getElementById("nextMonthBtn").addEventListener("click", () => { focusMonth = (focusMonth + 1) % 12; hasOpenedMonthInSession = true; saveFocusMonth(currentYear, focusMonth); renderMonthFocus(); });
 
     const quotaInput = document.getElementById("vacationQuotaInput");
-    quotaInput.value = String(getVacationQuota());
+    const quotaHint = document.getElementById("quotaHint");
+    function updateQuotaUI() {
+      const total = getVacationQuota(currentYear);
+      quotaInput.value = String(total);
+      if (currentYear === 2026) {
+        quotaInput.readOnly = false;
+        if (quotaHint) quotaHint.textContent = "13 aus Vorjahr + 30 regulär = 43";
+      } else {
+        quotaInput.readOnly = true;
+        const carryover = getCarryoverFromPrevYear(currentYear);
+        if (quotaHint) {
+          quotaHint.textContent = `${carryover} Rest aus ${currentYear - 1} + ${BASE_ANNUAL_VACATION} regulär = ${total} (automatisch)`;
+        }
+      }
+    }
+    updateQuotaUI();
     quotaInput.addEventListener("change", () => {
+      if (currentYear !== 2026) {
+        updateQuotaUI();
+        return;
+      }
       const val = Math.max(0, Number(quotaInput.value) || 0);
       quotaInput.value = String(val);
-      localStorage.setItem(getQuotaKey(), String(val));
+      localStorage.setItem(getQuotaKey(2026), String(val));
       computeStats();
     });
 
@@ -1553,7 +1607,7 @@
         const now = new Date();
         focusMonth = now.getFullYear() === currentYear ? now.getMonth() : 0;
       }
-      quotaInput.value = String(getVacationQuota());
+      updateQuotaUI();
       loadYearData();
     });
 
