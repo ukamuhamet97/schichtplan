@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Schichtplan 2026 / 2027</title>
   <style>
     :root {
@@ -11,19 +11,19 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
-      --frueh: #2563eb;
+      --frueh: #3b82f6;
       --spaet: #f59e0b;
-      --nacht: #4f46e5;
+      --nacht: #6366f1;
       --frei: #334155;
       --feiertag: #10b981;
-      --urlaub-gen: #f9a8d4;
+      --urlaub-gen: #f9a8d4;      /* helleres Rosa: genehmigter Jahresurlaub */
       --urlaub-gen-text: #831843;
-      --urlaub-spon: #ec4899;
+      --urlaub-spon: #ec4899;     /* kräftigeres Rosa: spontaner Urlaub */
       --urlaub-spon-text: #ffffff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 12px; max-width: 960px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 12px; max-width: 900px; margin: 0 auto; }
 
     header {
       background: var(--card);
@@ -32,23 +32,19 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    h1 { font-size: 1.25rem; margin-bottom: 8px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    select, button, input[type="text"] {
+    h1 { font-size: 1.3rem; margin-bottom: 8px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+    select, button, input {
       background: #0f172a;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.88rem;
+      padding: 6px 10px;
+      font-size: 0.9rem;
     }
     button { cursor: pointer; background: #2563eb; border-color: #2563eb; font-weight: 600; }
     button.secondary { background: #334155; border-color: #475569; }
-    button.danger { background: #991b1b; border-color: #dc2626; }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tab-btn { flex: 1; background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px; border-radius: 10px; font-weight: 600; }
-    .tab-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    button:active { opacity: 0.85; }
 
     .stats {
       display: grid;
@@ -69,7 +65,7 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
       font-size: 0.8rem;
       background: var(--card);
@@ -77,8 +73,8 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .dot { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 
     .month-card {
       background: var(--card);
@@ -87,20 +83,18 @@
       padding: 12px;
       margin-bottom: 14px;
     }
-    .month-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
-    .grid-row {
+    .month-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .weekdays, .days {
       display: grid;
-      grid-template-columns: 32px repeat(7, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 4px;
-      margin-bottom: 4px;
+      text-align: center;
     }
-    .kw-head, .day-head { font-size: 0.7rem; color: var(--muted); text-align: center; font-weight: 700; }
-    .kw-cell { font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 600; }
-
+    .weekdays div { font-size: 0.7rem; color: var(--muted); padding-bottom: 4px; font-weight: 600; }
     .day {
       border-radius: 8px;
       padding: 6px 2px;
-      min-height: 48px;
+      min-height: 46px;
       font-size: 0.75rem;
       display: flex;
       flex-direction: column;
@@ -109,75 +103,33 @@
       cursor: pointer;
       border: 1px solid transparent;
       user-select: none;
-      position: relative;
     }
     .day.empty { background: transparent; cursor: default; }
-    .day.weekend { background: var(--frei); color: var(--muted); }
+    .day.weekend { background: var(--frei); color: var(--muted); cursor: default; }
     .day.frueh { background: var(--frueh); color: #fff; }
-    .day.spaet { background: var(--spaet); color: #0f172a; font-weight: 700; }
+    .day.spaet { background: var(--spaet); color: #1e293b; font-weight: 600; }
     .day.nacht { background: var(--nacht); color: #fff; }
-    .day.feiertag { background: var(--feiertag); color: #fff; font-weight: 700; cursor: default; }
+    .day.feiertag { background: var(--feiertag); color: #fff; font-weight: 600; cursor: default; }
     .day.urlaub-gen { background: var(--urlaub-gen); color: var(--urlaub-gen-text); font-weight: 700; border: 1px solid #db2777; }
     .day.urlaub-spon { background: var(--urlaub-spon); color: var(--urlaub-spon-text); font-weight: 700; border: 2px dashed #fbcfe8; }
-    .day.krank { background: #7f1d1d; color: #fecaca; font-weight: 700; }
+    .day .num { font-weight: 700; font-size: 0.8rem; }
+    .day .tag { font-size: 0.65rem; line-height: 1.05; }
     .day.today { outline: 2px solid #fff; outline-offset: 1px; }
-    .day .num { font-weight: 700; font-size: 0.82rem; }
-    .day .tag { font-size: 0.65rem; line-height: 1.05; text-align: center; }
-    .day .swap-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .history-item {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 0;
-      font-size: 0.84rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .history-item:last-child { border-bottom: none; }
-    .history-time { font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      width: 100%;
-      max-width: 400px;
-    }
-    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
-    .opt-btn { padding: 8px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; background: #0f172a; border: 1px solid var(--border); }
-    .opt-btn.selected { outline: 2px solid #60a5fa; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-    .hidden { display: none !important; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
     <h1>Schichtplan 2026 / 2027</h1>
     <div class="controls">
-      <select id="yearSelect">
-        <option value="2026">2026</option>
-        <option value="2027">2027</option>
-      </select>
-      <label style="font-size:0.85rem;color:var(--muted)">Start-Schicht (KW 1):
+      <label>Jahr:
+        <select id="yearSelect">
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </label>
+      <label>Start-Schicht (KW 1, 2026):
         <select id="startShift">
           <option value="0">Frühschicht</option>
           <option value="1">Nachtschicht</option>
@@ -188,318 +140,253 @@
       <button class="secondary" id="importBtn">Backup laden</button>
       <input type="file" id="importFile" accept=".json" style="display:none">
     </div>
+    <p class="note">Tippe auf einen Werktag, um Urlaub umzuschalten: Normal → Genehmigter Urlaub (hellrosa) → Spontaner Urlaub (pink) → Normal. Feiertage (Niedersachsen) bleiben frei ohne Schicht.</p>
   </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="calendar">Kalender</button>
-    <button class="tab-btn" data-tab="history">Verlauf</button>
-    <button class="tab-btn" data-tab="settings">Einstellungen</button>
-  </div>
 
   <section class="stats" id="stats"></section>
 
-  <div id="tab-calendar">
-    <div class="legend">
-      <div class="legend-item"><span class="dot" style="background:var(--frueh)"></span>Früh (06–14)</div>
-      <div class="legend-item"><span class="dot" style="background:var(--spaet)"></span>Spät (14–22)</div>
-      <div class="legend-item"><span class="dot" style="background:var(--nacht)"></span>Nacht (22–06)</div>
-      <div class="legend-item"><span class="dot" style="background:var(--feiertag)"></span>Feiertag</div>
-      <div class="legend-item"><span class="dot" style="background:var(--urlaub-gen)"></span>Urlaub (genehmigt)</div>
-      <div class="legend-item"><span class="dot" style="background:var(--urlaub-spon)"></span>Urlaub (spontan)</div>
-    </div>
-    <main id="calendar"></main>
+  <div class="legend">
+    <div class="legend-item"><span class="dot" style="background:var(--frueh)"></span>Früh (06–14)</div>
+    <div class="legend-item"><span class="dot" style="background:var(--spaet)"></span>Spät (14–22)</div>
+    <div class="legend-item"><span class="dot" style="background:var(--nacht)"></span>Nacht (22–06)</div>
+    <div class="legend-item"><span class="dot" style="background:var(--feiertag)"></span>Feiertag</div>
+    <div class="legend-item"><span class="dot" style="background:var(--urlaub-gen); border:1px solid #db2777"></span>Urlaub (genehmigt)</div>
+    <div class="legend-item"><span class="dot" style="background:var(--urlaub-spon); border:1px dashed #fbcfe8"></span>Urlaub (spontan)</div>
   </div>
 
-  <div id="tab-history" class="hidden">
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h2>Änderungsverlauf</h2>
-        <button class="danger" id="clearHistoryBtn">Leeren</button>
-      </div>
-      <div id="historyList"></div>
-    </div>
-  </div>
-
-  <div id="tab-settings" class="hidden">
-    <div class="panel">
-      <h2>Urlaubsanspruch</h2>
-      <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
-        <input type="text" id="annualVacInput" value="30" style="width:90px;">
-        <span style="font-size:0.85rem;color:var(--muted)">Tage/Jahr (Resturlaub 2026 → 2027 automatisch)</span>
-      </div>
-      <div style="margin-top:14px;">
-        <button class="danger" id="resetAllBtn">Alle Daten zurücksetzen</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="dayModal">
-    <div class="modal">
-      <h3 id="modalDateTitle">Datum</h3>
-      <div id="modalSub" style="font-size:0.8rem;color:var(--muted);margin-top:2px;"></div>
-      <div class="option-grid">
-        <button class="opt-btn" data-mode="default">Standard</button>
-        <button class="opt-btn" data-mode="urlaub-gen">Urlaub (genehmigt)</button>
-        <button class="opt-btn" data-mode="urlaub-spon">Urlaub (spontan)</button>
-        <button class="opt-btn" data-mode="frei">Frei</button>
-        <button class="opt-btn" data-mode="frueh">Tausch: Früh</button>
-        <button class="opt-btn" data-mode="spaet">Tausch: Spät</button>
-        <button class="opt-btn" data-mode="nacht">Tausch: Nacht</button>
-        <button class="opt-btn" data-mode="krank">Krank</button>
-      </div>
-      <input type="text" id="modalNote" placeholder="Notiz / Tauschpartner" style="width:100%;">
-      <div class="modal-actions">
-        <button class="secondary" id="modalCancel">Abbrechen</button>
-        <button id="modalSave">Speichern</button>
-      </div>
-    </div>
-  </div>
+  <main id="calendar"></main>
 
   <script>
-    const STORAGE_KEY = 'schichtplan_v3_data';
-    const SHIFT_CYCLE = [
-      { key: 'frueh', label: 'F', name: 'Frühschicht' },
-      { key: 'nacht', label: 'N', name: 'Nachtschicht' },
-      { key: 'spaet', label: 'S', name: 'Spätschicht' }
-    ];
-    const HOLIDAYS = {
-      '2026-01-01': 'Neujahr', '2026-04-03': 'Karfreitag', '2026-04-06': 'Ostermontag',
-      '2026-05-01': 'Tag d. Arbeit', '2026-05-14': 'Himmelfahrt', '2026-05-25': 'Pfingstmontag',
-      '2026-10-03': 'Einheit', '2026-10-31': 'Reformation', '2026-12-25': '1. Weihn.', '2026-12-26': '2. Weihn.',
-      '2027-01-01': 'Neujahr', '2027-03-26': 'Karfreitag', '2027-03-29': 'Ostermontag',
-      '2027-05-01': 'Tag d. Arbeit', '2027-05-06': 'Himmelfahrt', '2027-05-17': 'Pfingstmontag',
-      '2027-10-03': 'Einheit', '2027-10-31': 'Reformation', '2027-12-25': '1. Weihn.', '2027-12-26': '2. Weihn.'
-    };
-    const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+    const ANNUAL_VACATION = 30;
+    const STORAGE_KEY = 'schichtplan_data_v1';
 
-    function defaultState() {
-      return { startShift: 0, annualVacation: 30, entries: {}, history: [] };
+    const SHIFT_CYCLE = [
+      { key: 'frueh', label: 'F', name: 'Früh' },
+      { key: 'nacht', label: 'N', name: 'Nacht' },
+      { key: 'spaet', label: 'S', name: 'Spät' }
+    ];
+
+    // Gesetzliche Feiertage Niedersachsen 2026 & 2027
+    const HOLIDAYS = {
+      '2026-01-01': 'Neujahr',
+      '2026-04-03': 'Karfreitag',
+      '2026-04-06': 'Ostermontag',
+      '2026-05-01': 'Tag der Arbeit',
+      '2026-05-14': 'Himmelfahrt',
+      '2026-05-25': 'Pfingstmontag',
+      '2026-10-03': 'Einheit',
+      '2026-10-31': 'Reformation',
+      '2026-12-25': '1. Weihn.',
+      '2026-12-26': '2. Weihn.',
+      '2027-01-01': 'Neujahr',
+      '2027-03-26': 'Karfreitag',
+      '2027-03-29': 'Ostermontag',
+      '2027-05-01': 'Tag der Arbeit',
+      '2027-05-06': 'Himmelfahrt',
+      '2027-05-17': 'Pfingstmontag',
+      '2027-10-03': 'Einheit',
+      '2027-10-31': 'Reformation',
+      '2027-12-25': '1. Weihn.',
+      '2027-12-26': '2. Weihn.'
+    };
+
+    const MONTHS = [
+      'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+      'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+    ];
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { startShift: 0, vacations: {} };
     }
-    function loadState() {
-      try { return Object.assign(defaultState(), JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); }
-      catch { return defaultState(); }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
-    let state = loadState();
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    let state = loadData();
+
+    const yearSelect = document.getElementById('yearSelect');
+    const startShiftSelect = document.getElementById('startShift');
+    startShiftSelect.value = state.startShift;
 
     function pad(n) { return String(n).padStart(2, '0'); }
     function fmtDate(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
 
-    function getISOWeek(date) {
-      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-      const dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    // Berechnet den Montag der Woche für ein Datum (lokal)
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
     }
 
-    function getBaseShift(date) {
-      const kw = getISOWeek(date);
-      const idx = ((kw - 1 + Number(state.startShift)) % 3 + 3) % 3;
+    // Referenz-Montag: 29.12.2025 (KW 1 2026)
+    const REF_MONDAY = new Date(2025, 11, 29);
+
+    function getShiftForDate(date) {
+      const mon = getMonday(date);
+      const weeksDiff = Math.round((mon - REF_MONDAY) / (7 * 24 * 60 * 60 * 1000));
+      const idx = ((weeksDiff + Number(state.startShift)) % 3 + 3) % 3;
       return SHIFT_CYCLE[idx];
     }
 
     function countVacations(year) {
       let gen = 0, spon = 0;
-      for (const [k, v] of Object.entries(state.entries)) {
-        if (!k.startsWith(`${year}-`)) continue;
-        if (v.type === 'urlaub-gen') gen++;
-        if (v.type === 'urlaub-spon') spon++;
+      const prefix = `${year}-`;
+      for (const [k, v] of Object.entries(state.vacations)) {
+        if (k.startsWith(prefix)) {
+          if (v === 'gen') gen++;
+          if (v === 'spon') spon++;
+        }
       }
       return { gen, spon, total: gen + spon };
     }
 
-    const yearSelect = document.getElementById('yearSelect');
-    const startShiftSelect = document.getElementById('startShift');
-    const annualVacInput = document.getElementById('annualVacInput');
-    startShiftSelect.value = state.startShift;
-    annualVacInput.value = state.annualVacation;
-
     function renderStats(year) {
-      const base = Number(state.annualVacation) || 30;
       const v2026 = countVacations(2026);
-      const rem2026 = base - v2026.total;
+      const rem2026 = ANNUAL_VACATION - v2026.total;
+
       const v2027 = countVacations(2027);
-      const carry2027 = Math.max(0, rem2026);
-      const avail2027 = base + carry2027;
-      const rem2027 = avail2027 - v2027.total;
+      const carryover2027 = Math.max(0, rem2026);
+      const available2027 = ANNUAL_VACATION + carryover2027;
+      const rem2027 = available2027 - v2027.total;
+
       const cur = year === 2026
-        ? { avail: base, gen: v2026.gen, spon: v2026.spon, rem: rem2026, sub: '' }
-        : { avail: avail2027, gen: v2027.gen, spon: v2027.spon, rem: rem2027, sub: ` (+${carry2027} Ü.)` };
+        ? { gen: v2026.gen, spon: v2026.spon, avail: ANNUAL_VACATION, rem: rem2026, carry: 0 }
+        : { gen: v2027.gen, spon: v2027.spon, avail: available2027, rem: rem2027, carry: carryover2027 };
 
       document.getElementById('stats').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Anspruch</div><div class="stat-value">${cur.avail}<small style="font-size:0.65rem;color:var(--muted)">${cur.sub}</small></div></div>
-        <div class="stat-card"><div class="stat-label">Genehmigt</div><div class="stat-value">${cur.gen}</div></div>
-        <div class="stat-card"><div class="stat-label">Spontan</div><div class="stat-value">${cur.spon}</div></div>
-        <div class="stat-card"><div class="stat-label">Resturlaub</div><div class="stat-value">${cur.rem}</div></div>
+        <div class="stat-card"><div class="stat-label">Anspruch ${year}</div><div class="stat-value">${cur.avail}${year === 2027 ? ` <small style="font-size:0.7rem;color:#94a3b8">(+${cur.carry} Ü.)</small>` : ''}</div></div>
+        <div class="stat-card"><div class="stat-label">Genehmigt (hellrosa)</div><div class="stat-value">${cur.gen}</div></div>
+        <div class="stat-card"><div class="stat-label">Spontan (pink)</div><div class="stat-value">${cur.spon}</div></div>
+        <div class="stat-card"><div class="stat-label">Resturlaub ${year}</div><div class="stat-value">${cur.rem}</div></div>
       `;
     }
-
-    function addHistory(text) {
-      const ts = new Date().toLocaleString('de-DE', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      state.history.unshift({ ts, text });
-      if (state.history.length > 150) state.history.pop();
-    }
-
-    function renderHistory() {
-      const list = document.getElementById('historyList');
-      list.innerHTML = state.history.length
-        ? state.history.map(h => `<div class="history-item"><div>${h.text}</div><div class="history-time">${h.ts}</div></div>`).join('')
-        : '<div style="color:var(--muted);font-size:0.85rem;">Keine Einträge.</div>';
-    }
-
-    let activeKey = null, selectedMode = 'default';
-    const dayModal = document.getElementById('dayModal');
-    const modalNote = document.getElementById('modalNote');
-
-    function openDayModal(key, dateObj) {
-      if (HOLIDAYS[key]) return;
-      activeKey = key;
-      const dow = dateObj.getDay();
-      const base = (dow === 0 || dow === 6) ? 'Frei' : getBaseShift(dateObj).name;
-      document.getElementById('modalDateTitle').textContent = dateObj.toLocaleDateString('de-DE', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
-      document.getElementById('modalSub').textContent = `Planmäßig: ${base}`;
-      const existing = state.entries[key];
-      selectedMode = existing ? existing.type : 'default';
-      modalNote.value = existing ? (existing.note || '') : '';
-      document.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('selected', b.dataset.mode === selectedMode));
-      dayModal.classList.add('open');
-    }
-
-    document.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => {
-      selectedMode = b.dataset.mode;
-      document.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('selected'));
-      b.classList.add('selected');
-    }));
-    document.getElementById('modalCancel').addEventListener('click', () => dayModal.classList.remove('open'));
-    dayModal.addEventListener('click', e => { if (e.target === dayModal) dayModal.classList.remove('open'); });
-    document.getElementById('modalSave').addEventListener('click', () => {
-      if (!activeKey) return;
-      const note = modalNote.value.trim();
-      if (selectedMode === 'default' && !note) {
-        delete state.entries[activeKey];
-        addHistory(`${activeKey}: Standard`);
-      } else {
-        state.entries[activeKey] = { type: selectedMode, note };
-        addHistory(`${activeKey}: ${selectedMode}${note ? ' (' + note + ')' : ''}`);
-      }
-      saveState();
-      dayModal.classList.remove('open');
-      renderCalendar();
-      renderHistory();
-    });
 
     function renderCalendar() {
       const year = Number(yearSelect.value);
       renderStats(year);
+
       const container = document.getElementById('calendar');
       container.innerHTML = '';
+
       const today = new Date();
       const todayKey = fmtDate(today.getFullYear(), today.getMonth(), today.getDate());
 
       for (let m = 0; m < 12; m++) {
         const card = document.createElement('div');
         card.className = 'month-card';
-        card.innerHTML = `<div class="month-title">${MONTHS[m]} ${year}</div>`;
+        card.innerHTML = `<div class="month-title"><span>${MONTHS[m]} ${year}</span></div>`;
 
-        const head = document.createElement('div');
-        head.className = 'grid-row';
-        head.innerHTML = `<div class="kw-head">KW</div>` + ['Mo','Di','Mi','Do','Fr','Sa','So'].map(d => `<div class="day-head">${d}</div>`).join('');
-        card.appendChild(head);
+        const wk = document.createElement('div');
+        wk.className = 'weekdays';
+        ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(d => {
+          const el = document.createElement('div');
+          el.textContent = d;
+          wk.appendChild(el);
+        });
+        card.appendChild(wk);
+
+        const daysGrid = document.createElement('div');
+        daysGrid.className = 'days';
 
         const firstDay = new Date(year, m, 1);
-        const daysInMonth = new Date(year, m + 1, 0).getDate();
-        let curDay = 1 - (firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1);
-
-        while (curDay <= daysInMonth) {
-          const row = document.createElement('div');
-          row.className = 'grid-row';
-          const rowDate = new Date(year, m, Math.max(1, Math.min(daysInMonth, curDay)));
-          const kwCell = document.createElement('div');
-          kwCell.className = 'kw-cell';
-          kwCell.textContent = getISOWeek(rowDate);
-          row.appendChild(kwCell);
-
-          for (let col = 0; col < 7; col++) {
-            const d = curDay++;
-            const cell = document.createElement('div');
-            if (d < 1 || d > daysInMonth) { cell.className = 'day empty'; row.appendChild(cell); continue; }
-            const date = new Date(year, m, d);
-            const key = fmtDate(year, m, d);
-            const dow = date.getDay();
-            const isWeekend = dow === 0 || dow === 6;
-            const holiday = HOLIDAYS[key];
-            const entry = state.entries[key];
-
-            cell.className = 'day';
-            if (key === todayKey) cell.classList.add('today');
-
-            if (holiday) {
-              cell.classList.add('feiertag');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">${holiday}</span>`;
-            } else if (entry && entry.type === 'urlaub-gen') {
-              cell.classList.add('urlaub-gen');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">Urlaub</span>`;
-            } else if (entry && entry.type === 'urlaub-spon') {
-              cell.classList.add('urlaub-spon');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">Spontan</span>`;
-            } else if (entry && entry.type === 'krank') {
-              cell.classList.add('krank');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">Krank</span>`;
-            } else if (entry && entry.type === 'frei') {
-              cell.classList.add('weekend');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">Frei</span>`;
-            } else if (entry && ['frueh','spaet','nacht'].includes(entry.type)) {
-              cell.classList.add(entry.type);
-              const lbl = entry.type === 'frueh' ? 'F' : entry.type === 'spaet' ? 'S' : 'N';
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">${lbl}</span><span class="swap-dot"></span>`;
-            } else if (isWeekend) {
-              cell.classList.add('weekend');
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">Frei</span>`;
-            } else {
-              const s = getBaseShift(date);
-              cell.classList.add(s.key);
-              cell.innerHTML = `<span class="num">${d}</span><span class="tag">${s.label}</span>`;
-            }
-
-            if (!holiday) cell.addEventListener('click', () => openDayModal(key, date));
-            row.appendChild(cell);
-          }
-          card.appendChild(row);
+        const startOffset = (firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1);
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'day empty';
+          daysGrid.appendChild(empty);
         }
+
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const date = new Date(year, m, d);
+          const key = fmtDate(year, m, d);
+          const dow = date.getDay();
+          const isWeekend = (dow === 0 || dow === 6);
+          const holidayName = HOLIDAYS[key];
+          const vacType = state.vacations[key];
+
+          const cell = document.createElement('div');
+          cell.className = 'day';
+          if (key === todayKey) cell.classList.add('today');
+
+          if (holidayName) {
+            cell.classList.add('feiertag');
+            cell.innerHTML = `<span class="num">${d}</span><span class="tag">${holidayName}</span>`;
+          } else if (isWeekend) {
+            cell.classList.add('weekend');
+            cell.innerHTML = `<span class="num">${d}</span><span class="tag">Frei</span>`;
+          } else if (vacType === 'gen') {
+            cell.classList.add('urlaub-gen');
+            cell.innerHTML = `<span class="num">${d}</span><span class="tag">Urlaub</span>`;
+          } else if (vacType === 'spon') {
+            cell.classList.add('urlaub-spon');
+            cell.innerHTML = `<span class="num">${d}</span><span class="tag">Spontan</span>`;
+          } else {
+            const shift = getShiftForDate(date);
+            cell.classList.add(shift.key);
+            cell.innerHTML = `<span class="num">${d}</span><span class="tag">${shift.label}</span>`;
+          }
+
+          if (!isWeekend && !holidayName) {
+            cell.addEventListener('click', () => {
+              const cur = state.vacations[key];
+              if (!cur) state.vacations[key] = 'gen';
+              else if (cur === 'gen') state.vacations[key] = 'spon';
+              else delete state.vacations[key];
+              saveData(state);
+              renderCalendar();
+            });
+          }
+
+          daysGrid.appendChild(cell);
+        }
+
+        card.appendChild(daysGrid);
         container.appendChild(card);
       }
     }
 
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const t = btn.dataset.tab;
-      document.getElementById('tab-calendar').classList.toggle('hidden', t !== 'calendar');
-      document.getElementById('tab-history').classList.toggle('hidden', t !== 'history');
-      document.getElementById('tab-settings').classList.toggle('hidden', t !== 'settings');
-      if (t === 'history') renderHistory();
-    }));
-
     yearSelect.addEventListener('change', renderCalendar);
-    startShiftSelect.addEventListener('change', () => { state.startShift = Number(startShiftSelect.value); saveState(); renderCalendar(); });
-    annualVacInput.addEventListener('change', () => { const v = parseInt(annualVacInput.value, 10); if (!isNaN(v) && v >= 0) { state.annualVacation = v; saveState(); renderStats(Number(yearSelect.value)); } });
-    document.getElementById('clearHistoryBtn').addEventListener('click', () => { state.history = []; saveState(); renderHistory(); });
-    document.getElementById('resetAllBtn').addEventListener('click', () => { state = defaultState(); saveState(); renderCalendar(); renderHistory(); });
+    startShiftSelect.addEventListener('change', () => {
+      state.startShift = Number(startShiftSelect.value);
+      saveData(state);
+      renderCalendar();
+    });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.href = URL.createObjectURL(blob);
       a.download = 'schichtplan-backup.json';
       a.click();
     });
-    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
-    document.getElementById('importFile').addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { state = Object.assign(defaultState(), JSON.parse(r.result)); saveState(); renderCalendar(); renderHistory(); } catch { alert('Ungültige Datei.'); } };
-      r.readAsText(f);
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = JSON.parse(reader.result);
+          startShiftSelect.value = state.startShift || 0;
+          saveData(state);
+          renderCalendar();
+        } catch (err) {
+          alert('Ungültige Backup-Datei.');
+        }
+      };
+      reader.readAsText(file);
     });
 
     renderCalendar();
