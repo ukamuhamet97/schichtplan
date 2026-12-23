@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v28)</title>
+  <title>Schichtplan — Muhamet Uka (v29)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -343,28 +343,58 @@
     .day-cell {
       position: relative;
       min-width: 0;
-      height: 44px;
+      min-height: 48px;
+      height: auto;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--frei-bg);
       color: var(--frei-fg);
-      padding: 2px;
+      padding: 3px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 1px;
       cursor: pointer;
       user-select: none;
+      overflow: visible;
     }
-    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .day-cell.empty { background: transparent; border-color: transparent; cursor: default; min-height: 48px; }
     .day-cell.today { outline: 2px solid var(--gold); }
-    .day-cell .num { font-size: 0.66rem; opacity: 0.85; line-height: 1; }
+    .day-cell .num { font-size: 0.66rem; opacity: 0.9; line-height: 1; display: inline-flex; align-items: center; gap: 2px; }
+    .day-cell .holiday-mark { font-size: 0.62rem; line-height: 1; }
     .day-cell .code { font-size: 0.9rem; font-weight: 900; line-height: 1.1; }
     .day-cell .swap-pill {
       font-size: 0.56rem; font-weight: 800; line-height: 1;
       padding: 1px 3px; border-radius: 4px;
       background: rgba(245, 158, 11, 0.22); color: #fde68a;
     }
+    .year-grid .day-cell .note-pill {
+      font-size: 0.54rem;
+      font-weight: 700;
+      line-height: 1.1;
+      padding: 1px 3px;
+      border-radius: 4px;
+      background: rgba(244, 114, 182, 0.22);
+      color: #fdf2f8;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .year-grid .day-cell .note-pill.span-label {
+      position: relative;
+      z-index: 6;
+      white-space: nowrap;
+      overflow: visible;
+      text-overflow: clip;
+      text-align: center;
+      background: rgba(24, 24, 38, 0.96);
+      border-color: rgba(244, 114, 182, 0.78);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+    .year-grid .day-cell.has-span-label { z-index: 4; }
 
     .st-FREI { background: var(--frei-bg); color: var(--frei-fg); border-color: rgba(148,163,184,0.14); }
     .st-FREI_GRUEN { background: var(--frei-green-bg); color: var(--frei-green-fg); border-color: var(--frei-green-border); }
@@ -1200,19 +1230,25 @@
         ? entry.swapBadge
         : (entry.status === "K_URLAUB" ? "U→K" : (isSwap ? `${entry.plannedFrom}→${stObj.short}` : ""));
 
+      const compactNote = getCompactNoteLabel(entry.note);
       const noteWord = getNoteFirstWord(entry.note);
-      const showNotePill = isFocus && Boolean(noteWord);
       const holidayLabel = holidayName ? holidayName.replace(/^🎊\s*/, "").trim() : "";
       const normHoliday = holidayLabel.toLowerCase();
+      const normNote = compactNote.toLowerCase();
       const normNoteWord = noteWord.toLowerCase();
-      const isDuplicateNote = Boolean(holidayLabel && normNoteWord && (normNoteWord === normHoliday || normHoliday.includes(normNoteWord)));
-      const showEffectiveNotePill = showNotePill && !isDuplicateNote;
+      const isDuplicateNote = Boolean(
+        holidayLabel && (
+          (normNote && (normNote === normHoliday || normHoliday.includes(normNote))) ||
+          (normNoteWord && (normNoteWord === normHoliday || normHoliday.includes(normNoteWord)))
+        )
+      );
+      const showNotePill = Boolean(noteWord) && !isDuplicateNote;
       el.innerHTML = `
-        <span class="num">${day}</span>
+        <span class="num">${day}${isHoliday ? `<span class="holiday-mark" aria-label="Feiertag">🎊</span>` : ""}</span>
         <span class="code">${stObj.short}${entry.status === "U_GEN" ? `<span style="font-size:0.6em;vertical-align:super;margin-left:1px;opacity:0.9;">*</span>` : ""}</span>
         ${badgeText ? `<span class="swap-pill">${badgeText}</span>` : ""}
         ${isHoliday && isFocus ? `<span class="swap-pill holiday-pill">${holidayLabel}</span>` : ""}
-        ${showEffectiveNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(getCompactNoteLabel(entry.note))}">${noteWord}</span>` : ""}
+        ${showNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(compactNote)}">${isFocus ? noteWord : compactNote}</span>` : ""}
       `;
 
       if (!isFocus) {
@@ -1317,6 +1353,10 @@
         yearView.appendChild(card);
       }
 
+      requestAnimationFrame(() => {
+        applySpanningNoteLabels(yearView);
+        fitYearNoteLabels();
+      });
       computeStats();
       renderAuditTable();
 
@@ -1341,8 +1381,25 @@
       renderAuditTable(focusMonth);
     }
 
-    function applySpanningNoteLabels() {
-      const cells = Array.from(monthGrid.querySelectorAll(".day-cell[data-key]"));
+    function fitYearNoteLabels() {
+      yearView.querySelectorAll(".day-cell .note-pill:not(.span-label)").forEach(pill => {
+        const cell = pill.closest(".day-cell");
+        if (!cell) return;
+        const full = decodeURIComponent(pill.dataset.noteFull || pill.textContent || "");
+        pill.textContent = full;
+        pill.style.fontSize = "";
+        if (pill.scrollWidth <= cell.clientWidth - 4) return;
+        const firstWord = getNoteFirstWord(full);
+        if (firstWord && firstWord !== full) {
+          pill.textContent = firstWord;
+          if (pill.scrollWidth <= cell.clientWidth - 4) return;
+        }
+        pill.style.fontSize = "0.48rem";
+      });
+    }
+
+    function applySpanningNoteLabels(container = monthGrid) {
+      const cells = Array.from(container.querySelectorAll(".day-cell[data-key]"));
       const byRow = new Map();
       cells.forEach(cell => {
         const top = Math.round(cell.getBoundingClientRect().top);
@@ -1865,6 +1922,14 @@
         setTimeout(() => userNameEl.classList.remove("burst"), 600);
       });
     }
+
+    window.addEventListener("resize", () => {
+      if (!monthView.classList.contains("hidden")) applySpanningNoteLabels(monthGrid);
+      if (!yearView.classList.contains("hidden")) {
+        applySpanningNoteLabels(yearView);
+        fitYearNoteLabels();
+      }
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && !monthView.classList.contains("hidden")) {
