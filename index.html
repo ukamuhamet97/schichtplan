@@ -91,6 +91,17 @@
     }
     button.btn { background: var(--gold); color: #0f172a; border: none; font-weight: 800; cursor: pointer; }
     button.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; cursor: pointer; }
+    button.btn-danger {
+      background: rgba(185, 28, 28, 0.24);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.btn-danger:hover {
+      background: rgba(220, 38, 38, 0.42);
+      border-color: #f87171;
+    }
     button.btn-sm { width: auto; margin-top: 0; padding: 7px 11px; font-size: 0.82rem; }
 
     /* Header: Name prominent in its own row */
@@ -113,14 +124,38 @@
       white-space: nowrap;
     }
     .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .badge-year {
       background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(245,158,11,0.38);
       padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
     }
-    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .actions > button,
+    .actions > select {
+      width: 100%;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+    }
+    @media (max-width: 560px) {
+      .actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .actions > select {
+        grid-column: 1 / -1;
+      }
+    }
 
     /* Clean KPI strip */
     .quota-bar {
@@ -566,7 +601,10 @@
       <div id="summaryCard" class="card">
         <div class="name-banner">
           <span class="user-name">Muhamet Uka</span>
-          <span id="yearBadge" class="badge-year">2026</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+            <span id="yearBadge" class="badge-year">2026</span>
+            <button id="logoutBtn" class="btn-danger btn-sm" type="button">Logout</button>
+          </div>
         </div>
 
         <div class="topbar">
@@ -574,16 +612,15 @@
             <h1 style="margin:0;">Schichtplan</h1>
             <button id="quickViewToggleBtn" class="btn-ghost btn-sm" type="button">→ Monatsansicht</button>
           </div>
-          <div class="actions">
-            <select id="yearSelect" class="btn-sm" style="width:auto;">
-              <option value="2026" selected>2026</option>
-              <option value="2027">2027</option>
-            </select>
-            <button id="exportBtn" class="btn-ghost btn-sm" type="button">Backup</button>
-            <button id="importBtn" class="btn-ghost btn-sm" type="button">Import</button>
-            <input id="importFile" type="file" accept="application/json" class="hidden" />
-            <button id="logoutBtn" class="btn-ghost btn-sm" type="button">Logout</button>
-          </div>
+        </div>
+        <div class="actions">
+          <select id="yearSelect" class="btn-sm" aria-label="Jahr auswählen">
+            <option value="2026" selected>Jahr: 2026</option>
+            <option value="2027">Jahr: 2027</option>
+          </select>
+          <button id="exportBtn" class="btn-ghost btn-sm" type="button">Backup downloaden</button>
+          <button id="importBtn" class="btn-ghost btn-sm" type="button">Backup importieren</button>
+          <input id="importFile" type="file" accept="application/json" class="hidden" />
         </div>
 
         <div class="quota-bar">
