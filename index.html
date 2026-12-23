@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schichtplan — Muhamet Uka (v25)</title>
+  <title>Schichtplan — Muhamet Uka (v26)</title>
   <style>
     :root {
       --bg: #090b10;
@@ -399,10 +399,56 @@
       border-bottom: 1px solid var(--border);
     }
     .focus-grid { gap: 4px !important; }
-    .focus-grid .day-cell { height: 50px; border-radius: 9px; gap: 1px; }
-    .focus-grid .num { font-size: 0.78rem; }
-    .focus-grid .code { font-size: 1.15rem; }
-    .focus-grid .swap-pill { font-size: 0.68rem; }
+    .focus-grid .day-cell {
+      min-height: 54px;
+      height: auto;
+      border-radius: 9px;
+      gap: 2px;
+      padding: 4px 3px;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+    .focus-grid .num { font-size: 0.76rem; }
+    .focus-grid .code { font-size: 1.1rem; }
+    .focus-grid .swap-pill {
+      font-size: 0.64rem;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .focus-grid .holiday-pill {
+      background: rgba(20, 83, 45, 0.85);
+      color: #dcfce7;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .focus-grid .note-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.15;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(244, 114, 182, 0.22);
+      color: #fdf2f8;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .focus-grid .note-pill.span-label {
+      position: relative;
+      z-index: 3;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      text-align: center;
+      background: rgba(24, 24, 38, 0.92);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
 
     .bulk-bar {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
@@ -1113,6 +1159,20 @@
       `).join("");
     }
 
+    function getNoteFirstWord(note) {
+      if (!note) return "";
+      const firstLine = String(note).split(/\r?\n/).map(s => s.trim()).find(Boolean) || "";
+      const cleaned = firstLine.replace(/^[•\-*–—]+\s*/, "").trim();
+      if (!cleaned) return "";
+      const match = cleaned.match(/^[^\s(—–-]+/);
+      return match ? match[0] : cleaned;
+    }
+    function getCompactNoteLabel(note) {
+      if (!note) return "";
+      const firstLine = String(note).split(/\r?\n/).map(s => s.trim()).find(Boolean) || "";
+      return firstLine.replace(/^[•\-*–—]+\s*/, "").trim();
+    }
+
     function createCell(y, m, day, isFocus = false) {
       const el = document.createElement("div");
       if (!day) {
@@ -1136,11 +1196,14 @@
         ? entry.swapBadge
         : (entry.status === "K_URLAUB" ? "U→K" : (isSwap ? `${entry.plannedFrom}→${stObj.short}` : ""));
 
+      const noteWord = getNoteFirstWord(entry.note);
+      const showNotePill = isFocus && Boolean(noteWord);
       el.innerHTML = `
         <span class="num">${day}${isHoliday ? " 🎊" : ""}</span>
         <span class="code">${stObj.short}${entry.status === "U_GEN" ? `<span style="font-size:0.6em;vertical-align:super;margin-left:1px;opacity:0.9;">*</span>` : ""}</span>
         ${badgeText ? `<span class="swap-pill">${badgeText}</span>` : ""}
-        ${isHoliday && isFocus ? `<span class="swap-pill" style="background:rgba(20,83,45,0.75);color:#dcfce7;">${holidayName}</span>` : ""}
+        ${isHoliday && isFocus ? `<span class="swap-pill holiday-pill">${holidayName}</span>` : ""}
+        ${showNotePill ? `<span class="note-pill" data-note-full="${encodeURIComponent(getCompactNoteLabel(entry.note))}">${noteWord}</span>` : ""}
       `;
 
       if (!isFocus) {
@@ -1264,8 +1327,48 @@
       const totalDays = new Date(currentYear, focusMonth + 1, 0).getDate();
       for (let i = 0; i < firstDow; i++) monthGrid.appendChild(createCell(currentYear, focusMonth, null, true));
       for (let d = 1; d <= totalDays; d++) monthGrid.appendChild(createCell(currentYear, focusMonth, d, true));
+      applySpanningNoteLabels();
       computeStats(focusMonth);
       renderAuditTable(focusMonth);
+    }
+
+    function applySpanningNoteLabels() {
+      const cells = Array.from(monthGrid.querySelectorAll(".day-cell[data-key]"));
+      const byRow = new Map();
+      cells.forEach(cell => {
+        const top = Math.round(cell.getBoundingClientRect().top);
+        if (!byRow.has(top)) byRow.set(top, []);
+        byRow.get(top).push(cell);
+      });
+      byRow.forEach(rowCells => {
+        rowCells.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+        let i = 0;
+        while (i < rowCells.length) {
+          const pill = rowCells[i].querySelector(".note-pill");
+          if (!pill) { i++; continue; }
+          const fullText = decodeURIComponent(pill.dataset.noteFull || "");
+          let j = i + 1;
+          while (j < rowCells.length) {
+            const nextPill = rowCells[j].querySelector(".note-pill");
+            if (!nextPill || nextPill.dataset.noteFull !== pill.dataset.noteFull) break;
+            j++;
+          }
+          const spanCount = j - i;
+          if (spanCount >= 2 && fullText) {
+            pill.textContent = fullText;
+            pill.classList.add("span-label");
+            const gapPx = 4;
+            const widthPx = spanCount * rowCells[i].getBoundingClientRect().width + (spanCount - 1) * gapPx - 6;
+            pill.style.width = `${Math.max(60, Math.round(widthPx))}px`;
+            pill.style.alignSelf = "flex-start";
+            for (let k = i + 1; k < j; k++) {
+              const hiddenPill = rowCells[k].querySelector(".note-pill");
+              if (hiddenPill) hiddenPill.remove();
+            }
+          }
+          i = j;
+        }
+      });
     }
 
     function setMonthFocusLayout(isMonthFocus) {
