@@ -882,15 +882,48 @@
       return `${DOW_SHORT[dt.getDay()]}, ${m[3]}.${m[2]}.${m[1].slice(-2)}`;
     }
 
+
+    const SHIFT_CYCLE = ["F", "N", "S"];
+    const ANCHOR_MONDAY_UTC = Date.UTC(2026, 11, 28); // Mo 28.12.2026 = F (aus Screenshot 23.12.2026: 28.-30.12. = S? Nein, unten im 2026-Screenshot steht 28-30 = S, im 2027-Start wird per Anker berechnet)
+    function getAutoShiftForKey(key) {
+      const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "FREI";
+      const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+      const dt = new Date(Date.UTC(y, mo, d));
+      const dow = dt.getUTCDay(); // 0=So, 6=Sa
+      if (dow === 0 || dow === 6) return "FREI";
+      // Finde den Montag der Woche dieses Datums
+      const mondayOffset = (dow + 6) % 7;
+      const mondayUtc = Date.UTC(y, mo, d - mondayOffset);
+      const weekDiff = Math.round((mondayUtc - ANCHOR_MONDAY_UTC) / (7 * 86400000));
+      // Im Screenshot Dez 2026 ist KW 53 (28.-30.12.) = S, also ab KW 1 2027 (04.01.2027): F -> N -> S
+      // weekDiff === 1 (04.01.2027) -> F, weekDiff === 2 -> N, weekDiff === 3 -> S
+      const idx = ((weekDiff - 1) % 3 + 3) % 3;
+      return SHIFT_CYCLE[idx];
+    }
+
     function getDayEntry(key) {
-      return yearData.days?.[key] || {
-        status: "FREI",
-        plannedFrom: "",
-        note: "",
-        history: [],
-        holidayRemoved: false,
-        isHoliday: false,
-        holidayName: ""
+      const saved = yearData.days?.[key];
+      const isHoliday = saved?.holidayRemoved === true
+        ? false
+        : (typeof saved?.isHoliday === "boolean" ? saved.isHoliday : Boolean(NI_HOLIDAYS[Number(key.slice(0, 4))]?.[key] || saved?.holidayName));
+      const autoStatus = isHoliday ? "FREI" : getAutoShiftForKey(key);
+      if (!saved) {
+        return {
+          status: autoStatus,
+          plannedFrom: "",
+          note: "",
+          history: [],
+          holidayRemoved: false,
+          isHoliday: false,
+          holidayName: "",
+          _isAuto: true
+        };
+      }
+      return {
+        ...saved,
+        status: saved.status || autoStatus,
+        _isAuto: false
       };
     }
 
@@ -940,7 +973,8 @@
         const saved2026 = Number(localStorage.getItem(getQuotaKey(2026)));
         return Number.isFinite(saved2026) && saved2026 > 0 ? saved2026 : 43;
       }
-      return BASE_ANNUAL_VACATION + getCarryoverFromPrevYear(year);
+      const carryover = getCarryoverFromPrevYear(year);
+      return BASE_ANNUAL_VACATION + carryover;
     }
 
     function computeStats(monthFilter = null) {
@@ -957,16 +991,28 @@
         : `${currentYear}-${pad(monthFilter + 1)}-`;
 
       let usedVacation = 0;
-      for (const [k, entry] of Object.entries(yearData.days || {})) {
-        if (!k.startsWith(prefix)) continue;
+      const daysInYear = monthFilter === null
+        ? Array.from({ length: 12 }, (_, m) => new Date(currentYear, m + 1, 0).getDate()).reduce((a, b) => a + b, 0)
+        : new Date(currentYear, monthFilter + 1, 0).getDate();
+      const allKeys = [];
+      if (monthFilter === null) {
+        for (let m = 0; m < 12; m++) {
+          const td = new Date(currentYear, m + 1, 0).getDate();
+          for (let d = 1; d <= td; d++) allKeys.push(dateKey(currentYear, m, d));
+        }
+      } else {
+        for (let d = 1; d <= daysInYear; d++) allKeys.push(dateKey(currentYear, monthFilter, d));
+      }
+      for (const k of allKeys) {
+        const entry = getDayEntry(k);
         const st = entry.status || "FREI";
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
         if (st === "U_GEN" || st === "U_SPONT") {
           if (k < todayKey) {
-            usedVacation++; // erst nach Ablauf des Tages beansprucht
+            usedVacation++;
           } else {
-            counts.UPCOMING_U++; // kommende/heutige Urlaubstage = Offener Urlaub
+            counts.UPCOMING_U++;
           }
         }
       }
@@ -1613,10 +1659,11 @@
       renderMonthFocus();
     });
 
+    const MIN_ARCHIVE_YEAR = 2026;
     let maxYearInSelect = new Date().getFullYear() + 5;
     function populateYearOptions(selectedYear = currentYear) {
       const nowYear = new Date().getFullYear();
-      const minYear = Math.min(2026, nowYear - 2, selectedYear);
+      const minYear = Math.min(MIN_ARCHIVE_YEAR, selectedYear);
       maxYearInSelect = Math.max(maxYearInSelect, nowYear + 5, selectedYear + 1);
       const prevVal = String(selectedYear);
       const opts = [];
