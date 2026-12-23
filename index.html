@@ -991,6 +991,7 @@
         : `${currentYear}-${pad(monthFilter + 1)}-`;
 
       let usedVacation = 0;
+      let plannedVacation = 0;
       const daysInYear = monthFilter === null
         ? Array.from({ length: 12 }, (_, m) => new Date(currentYear, m + 1, 0).getDate()).reduce((a, b) => a + b, 0)
         : new Date(currentYear, monthFilter + 1, 0).getDate();
@@ -1009,6 +1010,7 @@
         if (counts[st] !== undefined) counts[st]++;
         if (entry.plannedFrom && entry.plannedFrom !== st) counts.SWAP++;
         if (st === "U_GEN" || st === "U_SPONT") {
+          plannedVacation++;
           if (k < todayKey) {
             usedVacation++;
           } else {
@@ -1017,7 +1019,7 @@
         }
       }
       const quotaTotal = getVacationQuota();
-      const remainingVacation = quotaTotal - usedVacation;
+      const remainingVacation = quotaTotal - plannedVacation;
       const totalSick = counts.K + counts.K_URLAUB;
 
       const items = monthFilter === null
