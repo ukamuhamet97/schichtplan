@@ -370,52 +370,36 @@
       background: rgba(245, 158, 11, 0.22); color: #fde68a;
     }
     .year-grid .day-cell .holiday-pill {
-      font-size: 0.54rem;
+      font-size: 0.5rem;
       font-weight: 800;
       line-height: 1.1;
-      padding: 1px 3px;
+      padding: 1px 2px;
       border-radius: 4px;
       background: rgba(20, 83, 45, 0.92);
       color: #dcfce7;
       border: 1px solid rgba(74, 222, 128, 0.65);
+      width: 100%;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .year-grid .day-cell .holiday-pill.span-label {
-      position: relative;
-      z-index: 6;
-      white-space: nowrap;
-      overflow: visible;
-      text-overflow: clip;
       text-align: center;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
     }
     .year-grid .day-cell .note-pill {
-      font-size: 0.54rem;
+      font-size: 0.5rem;
       font-weight: 700;
       line-height: 1.1;
-      padding: 1px 3px;
+      padding: 1px 2px;
       border-radius: 4px;
       background: rgba(244, 114, 182, 0.22);
       color: #fdf2f8;
       border: 1px solid rgba(244, 114, 182, 0.45);
+      width: 100%;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .year-grid .day-cell .note-pill.span-label {
-      position: relative;
-      z-index: 6;
-      white-space: nowrap;
-      overflow: visible;
-      text-overflow: clip;
       text-align: center;
-      background: rgba(24, 24, 38, 0.96);
-      border-color: rgba(244, 114, 182, 0.78);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
     }
     .year-grid .day-cell.has-span-label { z-index: 4; }
 
@@ -1379,7 +1363,6 @@
       }
 
       requestAnimationFrame(() => {
-        applySpanningNoteLabels(yearView);
         fitYearNoteLabels();
       });
       computeStats();
@@ -1406,34 +1389,41 @@
       renderAuditTable(focusMonth);
     }
 
+    function shortYearLabel(text) {
+      const cleaned = String(text || "").trim();
+      if (!cleaned) return "";
+      if (/karfreitag/i.test(cleaned)) return "Karfr.";
+      if (/ostermontag/i.test(cleaned)) return "Ostern";
+      if (/pfingstmontag/i.test(cleaned)) return "Pfingst.";
+      if (/christi\s+himmelfahrt/i.test(cleaned)) return "Himmelf.";
+      if (/weihnachtstag/i.test(cleaned)) return "Weihn.";
+      if (/einheit/i.test(cleaned)) return "Einheit";
+      if (/reformationstag/i.test(cleaned)) return "Reform.";
+      if (/neujahr/i.test(cleaned)) return "Neujahr";
+      const firstWord = getNoteFirstWord(cleaned) || cleaned;
+      return firstWord.length > 7 ? firstWord.slice(0, 6) + "…" : firstWord;
+    }
+
     function fitYearNoteLabels() {
-      yearView.querySelectorAll(".day-cell .note-pill:not(.span-label)").forEach(pill => {
+      yearView.querySelectorAll(".day-cell .note-pill").forEach(pill => {
         const cell = pill.closest(".day-cell");
         if (!cell) return;
         const full = decodeURIComponent(pill.dataset.noteFull || pill.textContent || "");
         pill.textContent = full;
         pill.style.fontSize = "";
-        if (pill.scrollWidth <= cell.clientWidth - 4) return;
-        const firstWord = getNoteFirstWord(full);
-        if (firstWord && firstWord !== full) {
-          pill.textContent = firstWord;
-          if (pill.scrollWidth <= cell.clientWidth - 4) return;
-        }
-        pill.style.fontSize = "0.48rem";
+        if (pill.scrollWidth <= cell.clientWidth - 3) return;
+        pill.textContent = shortYearLabel(full);
+        pill.style.fontSize = "0.47rem";
       });
-      yearView.querySelectorAll(".day-cell .holiday-pill:not(.span-label)").forEach(pill => {
+      yearView.querySelectorAll(".day-cell .holiday-pill").forEach(pill => {
         const cell = pill.closest(".day-cell");
         if (!cell) return;
         const full = decodeURIComponent(pill.dataset.holidayFull || pill.textContent || "");
         pill.textContent = full;
         pill.style.fontSize = "";
-        if (pill.scrollWidth <= cell.clientWidth - 4) return;
-        const shortWord = getNoteFirstWord(full);
-        if (shortWord && shortWord !== full) {
-          pill.textContent = shortWord;
-          if (pill.scrollWidth <= cell.clientWidth - 4) return;
-        }
-        pill.style.fontSize = "0.46rem";
+        if (pill.scrollWidth <= cell.clientWidth - 3) return;
+        pill.textContent = shortYearLabel(full);
+        pill.style.fontSize = "0.47rem";
       });
     }
 
@@ -1974,7 +1964,6 @@
     window.addEventListener("resize", () => {
       if (!monthView.classList.contains("hidden")) applySpanningNoteLabels(monthGrid);
       if (!yearView.classList.contains("hidden")) {
-        applySpanningNoteLabels(yearView);
         fitYearNoteLabels();
       }
     });
