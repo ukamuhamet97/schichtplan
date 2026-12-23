@@ -201,6 +201,7 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 10px;
+      width: 100%;
       margin-top: 0;
     }
     #monthNav.actions > button,
@@ -590,7 +591,6 @@
             <div class="dow">Do</div><div class="dow">Fr</div><div class="dow">Sa</div><div class="dow">So</div>
           </div>
           <div id="monthGrid" class="days-grid focus-grid"></div>
-          <div id="monthNavSlot" style="margin-top:10px;"></div>
           <div class="sub" style="margin-top:8px;">Tipp: Tag gedrückt halten für Mehrfachauswahl, dann weitere Tage einfach antippen.</div>
 
           <div id="bulkBar" class="bulk-bar hidden">
@@ -1190,10 +1190,6 @@
       yearView.classList.toggle("hidden", !isYear);
       monthView.classList.toggle("hidden", isYear);
       monthNav.classList.toggle("hidden", isYear);
-      const navSlot = document.getElementById("monthNavSlot");
-      if (!isYear && navSlot && monthNav.parentElement !== navSlot) {
-        navSlot.appendChild(monthNav);
-      }
       setMonthFocusLayout(!isYear);
       syncQuickViewButton();
       if (!isYear) {
@@ -1476,10 +1472,6 @@
         return;
       }
       if (!monthView.classList.contains("hidden")) {
-        const navSlotInit = document.getElementById("monthNavSlot");
-        if (navSlotInit && monthNav.parentElement !== navSlotInit) {
-          navSlotInit.appendChild(monthNav);
-        }
         switchTab("year", false);
         return;
       }
