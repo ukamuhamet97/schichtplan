@@ -1433,37 +1433,21 @@
     }
 
     function fitYearNoteLabels() {
-      const isNarrow = window.innerWidth <= 760;
-      yearView.querySelectorAll(".day-cell .note-pill").forEach(pill => {
-        const cell = pill.closest(".day-cell");
-        if (!cell) return;
-        const full = decodeURIComponent(pill.dataset.noteFull || pill.textContent || "");
-        pill.style.fontSize = "";
-        if (isNarrow) {
+      const fitPills = (selector, datasetKey) => {
+        yearView.querySelectorAll(selector).forEach(pill => {
+          const cell = pill.closest(".day-cell");
+          if (!cell) return;
+          const full = decodeURIComponent(pill.dataset[datasetKey] || pill.textContent || "");
+          pill.textContent = full;
+          pill.style.fontSize = "";
+          if (pill.classList.contains("span-label")) return;
+          if (pill.scrollWidth <= cell.clientWidth - 3) return;
           pill.textContent = shortYearLabel(full);
-          pill.style.fontSize = "0.46rem";
-          return;
-        }
-        pill.textContent = full;
-        if (pill.scrollWidth <= cell.clientWidth - 3) return;
-        pill.textContent = shortYearLabel(full);
-        pill.style.fontSize = "0.47rem";
-      });
-      yearView.querySelectorAll(".day-cell .holiday-pill").forEach(pill => {
-        const cell = pill.closest(".day-cell");
-        if (!cell) return;
-        const full = decodeURIComponent(pill.dataset.holidayFull || pill.textContent || "");
-        pill.style.fontSize = "";
-        if (isNarrow) {
-          pill.textContent = shortYearLabel(full);
-          pill.style.fontSize = "0.46rem";
-          return;
-        }
-        pill.textContent = full;
-        if (pill.scrollWidth <= cell.clientWidth - 3) return;
-        pill.textContent = shortYearLabel(full);
-        pill.style.fontSize = "0.47rem";
-      });
+          pill.style.fontSize = "0.48rem";
+        });
+      };
+      fitPills(".day-cell .note-pill", "noteFull");
+      fitPills(".day-cell .holiday-pill", "holidayFull");
     }
 
     function applySpanningNoteLabels(container = monthGrid) {
@@ -1501,6 +1485,7 @@
               rowCells[i].classList.add("has-span-label");
               pill.style.width = `${totalSpanWidth}px`;
               pill.style.maxWidth = "none";
+              pill.style.fontSize = "";
               pill.style.alignSelf = "flex-start";
               for (let k = i + 1; k < j; k++) {
                 const hiddenPill = rowCells[k].querySelector(selector);
